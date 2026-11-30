@@ -17,8 +17,8 @@
     "path": "upstream/omc",
     "method": "submodule + npm-cli",
     "package": "oh-my-claude-sisyphus",
-    "pinned_sha": "6bd729e0b6a8ebd9275eb03a7ec22c8c408e0948",
-    "pinned_date": "2026-11-25",
+    "pinned_sha": "b8fe8682ae5b3696d96ef43225c06b7461327a26",
+    "pinned_date": "2026-12-01",
     "license": "MIT"
   },
   "gstack": {
