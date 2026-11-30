@@ -1089,6 +1089,8 @@ cp "$SCRIPT_DIR/hooks/briefing-runtime.js"         "$HOME/.claude/hooks/"
 cp "$SCRIPT_DIR/hooks/session-sync.js"             "$HOME/.claude/hooks/"
 cp "$SCRIPT_DIR/hooks/session-end.js"              "$HOME/.claude/hooks/"
 cp "$SCRIPT_DIR/hooks/context-budget.js"           "$HOME/.claude/hooks/"
+cp "$SCRIPT_DIR/hooks/agent-budget-guard.js"        "$HOME/.claude/hooks/"
+cp "$SCRIPT_DIR/hooks/agent-budget-notice.js"       "$HOME/.claude/hooks/"
 cp "$SCRIPT_DIR/hooks/vault-enforcer.js"           "$HOME/.claude/hooks/"
 cp "$SCRIPT_DIR/hooks/build-registry.js"           "$HOME/.claude/hooks/"
 cp "$SCRIPT_DIR/hooks/route-hint.js"               "$HOME/.claude/hooks/"
@@ -1097,7 +1099,7 @@ cp "$SCRIPT_DIR/hooks/adoption-tracker.js"         "$HOME/.claude/hooks/"
 cp "$SCRIPT_DIR/hooks/adoption-cli.js"             "$HOME/.claude/hooks/"
 cp "$SCRIPT_DIR/hooks/learning-cli.js"             "$HOME/.claude/hooks/"
 cp "$SCRIPT_DIR/hooks/learning-review.js"          "$HOME/.claude/hooks/"
-for f in hooks.json session-start.sh stop-profile-update.js stop-session-enforcement.js stop-final-report.js advisor-gate.js persona-rule.js briefing-runtime.js session-sync.js session-end.js context-budget.js vault-enforcer.js build-registry.js route-hint.js routing-map.json adoption-store.js adoption-tracker.js adoption-cli.js agent-log.js learning-store.js learning-cli.js learning-review.js; do
+for f in hooks.json session-start.sh stop-profile-update.js stop-session-enforcement.js stop-final-report.js advisor-gate.js persona-rule.js briefing-runtime.js session-sync.js session-end.js context-budget.js agent-budget-guard.js agent-budget-notice.js vault-enforcer.js build-registry.js route-hint.js routing-map.json adoption-store.js adoption-tracker.js adoption-cli.js agent-log.js learning-store.js learning-cli.js learning-review.js; do
   echo "hooks/$f" >> "$MANIFEST_TMP"
 done
 mkdir -p "$HOME/.claude/scripts"
@@ -1268,6 +1270,14 @@ if [ -d "$_OMC_NPM_DIR/dist" ]; then
     mkdir -p "$_OMC_CACHE_BASE/$_OMC_VER"
     cp -r "$_OMC_NPM_DIR/"* "$_OMC_CACHE_BASE/$_OMC_VER/" 2>/dev/null || true
   fi
+fi
+
+# 5b-2. OMC plugin integrity: a plugin version cached without its dist/ folder
+# (v5.8.6) breaks every hook script that imports it. Repairs only a broken
+# plugin; a working one is never refreshed (scripts/check-omc-plugin.sh --update
+# does that on request). Never fails the install.
+if [ "$SKIP_OMC" = "0" ]; then
+  bash "$SCRIPT_DIR/scripts/check-omc-plugin.sh" || true
 fi
 
 # 5c. omo CLI + dependencies (npm packages)
