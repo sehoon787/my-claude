@@ -29,6 +29,16 @@
     ],
     "PreToolUse": [
       {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$HOME/.claude/hooks/agent-budget-guard.js\"",
+            "timeout": 5000,
+            "description": "AgentBudget guard: inside a subagent, record tokens/minutes/calls/last tools; once past the soft budget (MY_CLAUDE_AGENT_TOKEN_BUDGET 15M, MY_CLAUDE_AGENT_MAX_MINUTES 90) tell the agent to write a handoff file; deny only above MY_CLAUDE_AGENT_HARD_BUDGET (default off). Never acts on the main session."
+          }
+        ]
+      },
+      {
         "matcher": "Edit|Write",
         "hooks": [
           {
@@ -91,6 +101,16 @@
             "command": "node \"$HOME/.claude/hooks/session-sync.js\" search",
             "timeout": 5000,
             "description": "BriefingVault v2: track search events and refresh auto scaffolds"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$HOME/.claude/hooks/agent-budget-notice.js\"",
+            "timeout": 5000,
+            "description": "AgentBudget notice: in the main session, announce subagents the guard recorded as over their context budget (once, again when 50% worse). Announces only; stops nothing."
           }
         ]
       }
@@ -199,6 +219,16 @@
             "command": "node \"$HOME/.claude/hooks/context-budget.js\"",
             "timeout": 5000,
             "description": "ContextBudget: every MY_CLAUDE_COMPACT_EVERY prompts (default 40) since the last compaction, suggest /compact with a focus phrase at the next task boundary"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$HOME/.claude/hooks/agent-budget-notice.js\"",
+            "timeout": 5000,
+            "description": "AgentBudget notice: in the main session, announce subagents the guard recorded as over their context budget (once, again when 50% worse). Announces only; stops nothing."
           }
         ]
       }

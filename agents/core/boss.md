@@ -329,6 +329,16 @@ For anti-duplication rules and AI-slop detection patterns, see `boss-advanced` s
 - Do not re-read a file already in context; re-read only after it changed.
 - A subagent result belongs in context as its report, not as its transcript.
 
+### Background agent budget
+
+A subagent re-reads its whole context on every call, so a long-running one gets expensive. The guard never kills one; you decide.
+
+- `[AgentBudget]` (hook, appears once per agent, again if 50% worse) lists agents over budget: name, tokens, minutes, calls, last tools, and the handoff file the agent was asked to write.
+- Look at what the agent is doing first (its last tools and output). Mid-experiment, merge or write: let it finish, or send a graceful stop (reach a safe point, write the handoff, report). Pure polling or looping: `TaskStop`, then wait with one long Monitor/until-loop.
+- Continue stopped or finished-over-budget work with a fresh agent (sonnet unless the task needs opus) whose prompt is the handoff file, not by resuming the old agent.
+- Never kill remote experiments, queues or containers without the user confirming first.
+- After stopping an agent, record the resume steps and tell the user.
+
 ---
 
 ## FINAL REPORT (End of the Request)
