@@ -17,7 +17,10 @@
 //
 // Limits (0 disables a limit):
 //   MY_CLAUDE_AGENT_TOKEN_BUDGET  soft budget, input-side tokens, default 15,000,000
-//   MY_CLAUDE_AGENT_MAX_MINUTES   soft budget, minutes since the first message, default 90
+//   MY_CLAUDE_AGENT_MAX_MINUTES   soft budget, ACTIVE minutes, default 90. Active time is the sum of
+//                                 gaps between consecutive transcript entries; a gap longer than the
+//                                 idle threshold (an agent waiting for a message) counts as 0.
+//   MY_CLAUDE_AGENT_IDLE_GAP_MINUTES  idle threshold, default 5
 //   MY_CLAUDE_AGENT_HARD_BUDGET   hard cap, input-side tokens, default 0 (off)
 //
 // The transcript only grows, so the byte offset and running sums live in the
@@ -33,6 +36,7 @@ const path = require('path');
 const DEFAULT_TOKEN_BUDGET = 15000000;
 const DEFAULT_MAX_MINUTES = 90;
 const DEFAULT_HARD_BUDGET = 0;
+const DEFAULT_IDLE_GAP_MINUTES = 5;
 const MS_PER_MINUTE = 60000;
 const LAST_TOOLS = 5;
 const LABEL_CHARS = 80;
@@ -58,13 +62,13 @@ function findTranscript(input) {
 }
 
 function emptyRecord(agentId) {
-  return { agent_id: agentId, offset: 0, tokens: 0, firstTs: null, seen: {}, calls: 0, last: [], nudged: false };
+  return { agent_id: agentId, offset: 0, tokens: 0, firstTs: null, last_ts: null, active_ms: 0, seen: {}, calls: 0, last: [], nudged: false };
 }
 
 function readRecord(file, agentId) {
   try {
     const r = JSON.parse(fs.readFileSync(file, 'utf8'));
-    if (r && Number.isFinite(r.offset) && Number.isFinite(r.tokens) && r.seen && Array.isArray(r.last)) return r;
+    if (r && Number.isFinite(r.offset) && Number.isFinite(r.tokens) && Number.isFinite(r.active_ms) && r.seen && Array.isArray(r.last)) return r;
   } catch {}
   return emptyRecord(agentId);
 }
@@ -99,6 +103,7 @@ function advance(transcript, rec) {
   }
   const end = chunk.lastIndexOf(10) + 1;
   const next = { ...base, offset: base.offset + end, seen: { ...base.seen } };
+  const idleGapMs = limit('MY_CLAUDE_AGENT_IDLE_GAP_MINUTES', DEFAULT_IDLE_GAP_MINUTES) * MS_PER_MINUTE;
   for (const line of chunk.subarray(0, end).toString('utf8').split('\n')) {
     let entry;
     try {
@@ -107,6 +112,12 @@ function advance(transcript, rec) {
       continue;
     }
     if (!next.firstTs && entry.timestamp) next.firstTs = entry.timestamp;
+    const ts = Date.parse(entry.timestamp);
+    if (Number.isFinite(ts)) {
+      const gap = next.last_ts === null ? 0 : ts - next.last_ts;
+      if (gap > 0 && gap <= idleGapMs) next.active_ms += gap;
+      next.last_ts = ts;
+    }
     const msg = entry.type === 'assistant' ? entry.message : null;
     const usage = msg && msg.usage;
     if (!usage || (msg.id && next.seen[msg.id])) continue;
@@ -138,7 +149,7 @@ function main() {
   const dir = path.join(os.tmpdir(), ROOT_DIR, sessionId);
   const file = path.join(dir, input.agent_id + '.json');
   const advanced = advance(transcript, readRecord(file, input.agent_id));
-  const minutes = advanced.firstTs ? (Date.now() - Date.parse(advanced.firstTs)) / MS_PER_MINUTE : 0;
+  const minutes = advanced.active_ms / MS_PER_MINUTE;
   const over = softOver(advanced, minutes);
   const handoff = path.join(dir, 'handoff', input.agent_id + '.md');
   const rec = {
@@ -170,7 +181,7 @@ function main() {
     emit({
       additionalContext:
         '[AgentBudget] You are over your context budget (' + rec.tokens.toLocaleString('en-US') + ' tokens, ' +
-        rec.minutes + ' min); every further call re-reads your whole context. Do not start new long waits. ' +
+        '활동 ' + rec.minutes + '분); every further call re-reads your whole context. Do not start new long waits. ' +
         'Create ' + path.dirname(handoff) + ' if needed and write a handoff file at ' + handoff + ' (max ~40 lines): ' +
         'goal, done, decisions, current state, exact next steps and resume commands, key file paths, and anything ' +
         'running remotely that must not be killed. Finish your current step, then end with your report pointing to that file.'
