@@ -44,7 +44,7 @@ function main() {
   const lines = fresh.map(
     (r) =>
       '- ' + (r.name || r.agent_id) + ' (' + r.agent_id + '): ' + r.tokens.toLocaleString('en-US') + ' tokens, ' +
-      r.minutes + ' min, ' + r.calls + ' calls; last: ' + r.last.join(' | ') + '; handoff: ' + r.handoff
+      '활동 ' + r.minutes + '분, ' + r.calls + ' calls; last: ' + r.last.join(' | ') + '; handoff: ' + r.handoff
   );
   process.stdout.write(
     JSON.stringify({

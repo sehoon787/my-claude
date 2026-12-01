@@ -79,8 +79,34 @@ results.push(check('nudge emitted once', guard({}, soft).stdout === '' && record
 
 // 4. Over the age limit alone also counts as over budget.
 resetState();
-writeSub([assistant('m1', 100)]);
+writeSub(Array.from({ length: 24 }, (_, i) => assistant('a' + i, 120 - i * 4)));
 results.push(check('over age → nudge, no deny', /handoff/.test((guard().output || {}).additionalContext || '') && !isDeny(guard())));
+
+// 4b. Active time: idle gaps count 0, active work counts, incremental cache equals a full parse.
+function stamped(id, minutesAgo) {
+  const timestamp = new Date(Date.now() - minutesAgo * MINUTE).toISOString();
+  return JSON.stringify({ type: 'assistant', timestamp, message: { id, usage: { input_tokens: 1 } } }) + '\n';
+}
+const lastCtx = () => (guard().output || {}).additionalContext || '';
+resetState();
+writeSub([stamped('i1', 300), stamped('i2', 200), stamped('i3', 100), stamped('i4', 1)]);
+results.push(check('idle gaps do not count toward age', guard().stdout === '' && record().minutes === 0 && record().active_ms === 0));
+resetState();
+const busy = [];
+for (let i = 0; i < 24; i++) busy.push(stamped('b' + i, 120 - i * 4)); // 4-minute gaps, 92 active minutes
+writeSub(busy);
+results.push(check('active work over the limit → nudge with active minutes', /활동 92분/.test(lastCtx()) && record().minutes === 92));
+resetState();
+writeSub(busy.slice(0, 10));
+guard();
+fs.appendFileSync(subFile, busy.slice(10, 20).join('') + busy[20].slice(0, 30));
+guard();
+fs.appendFileSync(subFile, busy[20].slice(30) + busy.slice(21).join(''));
+guard();
+const incActive = record().active_ms;
+resetState();
+guard();
+results.push(check('incremental active time equals a full parse', incActive === record().active_ms && incActive === 92 * MINUTE, `inc=${incActive}`));
 
 // 5. Hard cap denies only when set; 0 disables each soft limit.
 resetState();
