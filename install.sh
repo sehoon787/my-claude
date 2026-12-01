@@ -877,16 +877,25 @@ if [ "$SKIP_GSTACK" = "0" ]; then
     echo "  [gstack] WARNING: upstream/gstack is not checked out, or no commit is recorded for it — runtime not updated, setup skipped; $(gstack_runtime_state)"
   else
     warn_unsynced_submodule gstack
+    # A .git that git cannot read (missing HEAD, empty directory) is set aside
+    # with a timestamp, never deleted, and the runtime gets a fresh repository;
+    # its work tree and build output stay.
+    if [ -d "$GSTACK_RUNTIME/.git" ] && ! git -C "$GSTACK_RUNTIME" --git-dir=.git rev-parse --git-dir >/dev/null 2>&1; then
+      _gstack_aside=".git.broken-$(date +%Y%m%d%H%M%S)"
+      mv "$GSTACK_RUNTIME/.git" "$GSTACK_RUNTIME/$_gstack_aside"
+      echo "  [gstack] NOTICE: $GSTACK_RUNTIME/.git was not a readable repository; moved to $GSTACK_RUNTIME/$_gstack_aside"
+      git -C "$GSTACK_RUNTIME" --git-dir=.git --work-tree=. init -q 2>/dev/null || true
+    fi
     if [ ! -d "$GSTACK_RUNTIME/.git" ]; then
       rm -rf "$GSTACK_RUNTIME"
       mkdir -p "$GSTACK_RUNTIME"
       git -C "$GSTACK_RUNTIME" --git-dir=.git --work-tree=. init -q 2>/dev/null || true
     fi
-    if git -C "$GSTACK_RUNTIME" --git-dir=.git -c protocol.file.allow=always fetch -q --depth 1 "$GSTACK_PIN_DIR" "$GSTACK_PIN_SHA" 2>/dev/null \
-      && git -C "$GSTACK_RUNTIME" --git-dir=.git --work-tree=. checkout -q -f --detach "$GSTACK_PIN_SHA" 2>/dev/null; then
+    if _gstack_err="$({ git -C "$GSTACK_RUNTIME" --git-dir=.git -c protocol.file.allow=always fetch -q --depth 1 "$GSTACK_PIN_DIR" "$GSTACK_PIN_SHA" \
+      && git -C "$GSTACK_RUNTIME" --git-dir=.git --work-tree=. checkout -q -f --detach "$GSTACK_PIN_SHA"; } 2>&1)"; then
       GSTACK_RUNTIME_PINNED=1
     else
-      echo "  [gstack] WARNING: could not check the runtime out at the pinned ${GSTACK_PIN_SHA:0:12} — setup skipped; $(gstack_runtime_state)"
+      echo "  [gstack] WARNING: could not check the runtime out at the pinned ${GSTACK_PIN_SHA:0:12} — setup skipped; $(gstack_runtime_state); git: $(echo "$_gstack_err" | tr '\n' ' ')"
     fi
   fi
 

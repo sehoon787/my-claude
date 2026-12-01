@@ -26,7 +26,8 @@
 #      upstream's tip, or a checkout behind the recorded commit, never reaches
 #      ./setup. The warnings say what is left in ~/.gstack/runtime.
 #   6. A submodule checkout that differs from the recorded commit is reported.
-#   7. A broken ~/.gstack/runtime/.git never resolves to an enclosing repository
+#   7. A broken ~/.gstack/runtime/.git (empty, or without HEAD) is moved aside and
+#      re-initialised; it never resolves to an enclosing repository
 #      (here a HOME kept under git), and neither an exported GIT_WORK_TREE nor
 #      a core.worktree left in the runtime's .git receives its checkout or a
 #      fallback checkout.
@@ -494,8 +495,17 @@ HOME_REPO_SHA="$(tgit -C "$H" rev-parse HEAD)"
 mkdir -p "$H/.gstack/runtime/.git"
 run_install "$H" "$OMC_PIN $OMC_NEWER" "$FAKE_REPO"
 check "the HOME repository keeps its commit and files"    "$(yes_if [ "$(tgit -C "$H" rev-parse HEAD)" = "$HOME_REPO_SHA" ] && [ -f "$H/.dotfile" ] && [ ! -e "$H/MARKER" ])"
-check "gstack ./setup never ran"                          "$(yes_if [ ! -e "$H/gstack-setup.log" ])"
-check "warning says what is left in the runtime"          "$(yes_if in_log "$H" "could not check the runtime out at the pinned ${GSTACK_PIN_SHA:0:12} — setup skipped; no runtime checkout in")"
+check "unreadable .git moved aside, not deleted"          "$(yes_if [ -d "$(ls -d "$H"/.gstack/runtime/.git.broken-* 2>/dev/null | head -1)" ])"
+check "runtime re-initialised on its own repository at the pin" "$(yes_if [ "$(runtime_head "$H")" = "$GSTACK_PIN_SHA" ])"
+check "gstack ./setup ran once, from the pinned commit"   "$(yes_if [ "$(setup_runs "$H")" = "pinned --host claude" ])"
+check "notice names the moved .git"                       "$(yes_if in_log "$H" "was not a readable repository; moved to")"
+# A runtime .git that lost its HEAD (what an interrupted gstack upgrade left on one machine).
+H="$TMP/home-no-head"; mkdir -p "$H/.gstack"
+seed_runtime "$H"
+rm "$H/.gstack/runtime/.git/HEAD"
+run_install "$H" "$OMC_PIN $OMC_NEWER" "$FAKE_REPO"
+check "no HEAD: .git moved aside, runtime at the pin"     "$(yes_if [ -n "$(ls -d "$H"/.gstack/runtime/.git.broken-* 2>/dev/null | head -1)" ] && [ "$(runtime_head "$H")" = "$GSTACK_PIN_SHA" ])"
+check "no HEAD: ./setup ran once, from the pinned commit" "$(yes_if [ "$(setup_runs "$H")" = "pinned --host claude" ])"
 
 echo "[10/11] git pointed at another work tree (exported GIT_WORK_TREE, core.worktree)"
 # A directory holding one file of the user's, and checks on it and the runtime.
