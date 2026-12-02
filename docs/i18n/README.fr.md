@@ -392,8 +392,8 @@ Liées via des sous-modules git. Les commits épinglés sont suivis nativement p
 | Source | SHA | Date | Diff |
 |--------|-----|------|------|
 | [everything-claude-code](https://github.com/affaan-m/everything-claude-code) | `4adeee6` | 2026-11-22 | [comparer](https://github.com/affaan-m/everything-claude-code/compare/4adeee6...HEAD) |
-| [oh-my-claudecode](https://github.com/Yeachan-Heo/oh-my-claudecode) | `b8fe868` | 2026-12-01 | [comparer](https://github.com/Yeachan-Heo/oh-my-claudecode/compare/b8fe868...HEAD) |
-| [gstack](https://github.com/garrytan/gstack) | `a48df18` | 2026-11-25 | [comparer](https://github.com/garrytan/gstack/compare/a48df18...HEAD) |
+| [oh-my-claudecode](https://github.com/Yeachan-Heo/oh-my-claudecode) | `a1ae209` | 2026-12-02 | [comparer](https://github.com/Yeachan-Heo/oh-my-claudecode/compare/a1ae209...HEAD) |
+| [gstack](https://github.com/garrytan/gstack) | `02c2f7a` | 2026-12-02 | [comparer](https://github.com/garrytan/gstack/compare/02c2f7a...HEAD) |
 | [superpowers](https://github.com/obra/superpowers) | `22f0b46` | 2026-11-13 | [comparer](https://github.com/obra/superpowers/compare/22f0b46...HEAD) |
 | [archify](https://github.com/tt-a1i/archify) | `2ab3cae` (`v3.0.1`) | 2026-09-28 | [comparer](https://github.com/tt-a1i/archify/compare/2ab3cae...HEAD) |
 

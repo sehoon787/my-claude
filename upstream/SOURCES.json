@@ -17,8 +17,8 @@
     "path": "upstream/omc",
     "method": "submodule + npm-cli",
     "package": "oh-my-claude-sisyphus",
-    "pinned_sha": "b8fe8682ae5b3696d96ef43225c06b7461327a26",
-    "pinned_date": "2026-12-01",
+    "pinned_sha": "a1ae209c28689111e35f71886a04f4ebf61d3188",
+    "pinned_date": "2026-12-02",
     "license": "MIT"
   },
   "gstack": {
@@ -46,8 +46,8 @@
     "installCommand": "git clone --depth 1",
     "updateCommand": "git pull --ff-only",
     "syncFrequency": "on-install",
-    "pinned_sha": "a48df18f516c69e0e142d286e60082a55d568230",
-    "pinned_date": "2026-11-25",
+    "pinned_sha": "02c2f7ac17b0b05176b5a9ef71d31df6cb376ae7",
+    "pinned_date": "2026-12-02",
     "license": "MIT"
   },
   "superpowers": {
