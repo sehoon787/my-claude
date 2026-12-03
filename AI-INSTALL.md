@@ -93,7 +93,7 @@ A stale marketplace cache (path 1) is only the cause when you have **no** user-l
 
 This installs:
 - 33 agents in ~/.claude/agents/ (always loaded): Core 2 + OMO 9 + OMC 19 + vendored 3
-- 107 skills (61 ECC + 26 gstack + 14 Superpowers + 5 Core + 1 Archify). ECC's 18-skill `web` lane is opt-in via `--skills=web`; OMC's 13 skills come from the OMC plugin and are not copied
+- 107 skills (61 ECC + 25 gstack + 14 Superpowers + 5 Core + 1 Archify). ECC's 18-skill `web` lane is opt-in via `--skills=web`; OMC's 13 skills come from the OMC plugin and are not copied
   Note: gstack skills are installed separately — run Step 1b (`install.sh`) for those.
 - 48 rule files across 9 rule sets
 - 13 behavioral hooks across 7 events (SessionStart, PreToolUse, PostToolUse, SubagentStop, Stop, SessionEnd, UserPromptSubmit)
@@ -230,8 +230,8 @@ echo "Boss model:       $(grep '^model:' ~/.claude/agents/boss.md 2>/dev/null ||
 
 Expected:
 - Agents: 33
-- Skills (total): 209 (107 + Anthropic's 19 document/design skills + OMC's 84, less the gstack router)
-- Skills (my-claude): 107
+- Skills (total):   208 (106 + Anthropic's 19 document/design skills + OMC's 84, less the gstack router)
+- Skills (my-claude): 106
 - Rules: 48
 - Anthropic skills: 2 key skills (pdf, docx)
 - Manifest: 608 entries

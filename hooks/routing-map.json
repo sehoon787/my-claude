@@ -118,7 +118,7 @@
     },
     {
       "name": "Security",
-      "members": ["cso", "security-reviewer", "security-scan", "security-review"],
+      "members": ["security-reviewer", "security-scan", "security-review"],
       "description_keywords": ["security", "vulnerab", "owasp"],
       "prompt_keywords": ["security", "vulnerab", "owasp", "secret", "cve", "injection", "xss", "auth bypass", "threat model", "보안", "취약점", "시크릿"]
     },
