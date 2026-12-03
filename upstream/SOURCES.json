@@ -63,11 +63,12 @@
     "path": "upstream/archify",
     "method": "submodule",
     "package": "archify/ (skill directory)",
-    "pinned_tag": "v3.0.1",
-    "pinned_sha": "2ab3cae7ac2c2a55d7386ca789d03c4fcd31816c",
-    "pinned_date": "2026-09-28",
+    "pinned_tag": "v3.3.4",
+    "pinned_sha": "0bca221f87be336615c56f1e93dcb16a038e5ec7",
+    "pinned_date": "2026-12-01",
     "note": "Diagram skill (architecture/workflow/sequence/dataflow/lifecycle -> self-contained HTML). The repo-root archify/ directory is copied to ~/.claude/skills/archify; no `npx skills add` runs at install time.",
-    "license": "MIT"
+    "license": "Apache-2.0",
+    "license_note": "Relicensed from MIT to Apache-2.0 at v3.3 (LICENSE-MIT kept upstream); earlier MIT grants remain valid for the releases they covered."
   },
   "codeburn": {
     "repo": "https://github.com/getagentseal/codeburn",

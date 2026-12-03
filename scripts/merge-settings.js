@@ -30,6 +30,14 @@ if (!settings.env.OMC_QUIET) {
   settings.env.OMC_QUIET = '2';
 }
 
+// archify (v3.3+) makes a bounded network call to check for a newer release when it
+// delivers a diagram and shows an update notice inside the page. This install pins
+// archify to a tag on purpose, so the check is off by default. An explicit user
+// setting always wins.
+if (settings.env.ARCHIFY_UPDATE_CHECK_DISABLED === undefined) {
+  settings.env.ARCHIFY_UPDATE_CHECK_DISABLED = '1';
+}
+
 // No CLAUDE_AUTOCOMPACT_PCT_OVERRIDE default. Claude Code's `autoCompactWindow: auto`
 // picks the window per model, and a fixed 75% of a ~200k window is about where the
 // context already sits right after a compaction (summary, re-attached skills,

@@ -56,6 +56,17 @@ scenario(null, (merge) => {
     `autoCompactWindow=${show(s.autoCompactWindow)} CLAUDE_CODE_AUTO_COMPACT_WINDOW=${show(s.env.CLAUDE_CODE_AUTO_COMPACT_WINDOW)}`);
 });
 
+// (a2) archify's update check is switched off by default, and an explicit user value wins.
+scenario(null, (merge) => {
+  const { settings: s } = merge();
+  check('(a2) fresh install: ARCHIFY_UPDATE_CHECK_DISABLED=1', s.env.ARCHIFY_UPDATE_CHECK_DISABLED === '1',
+    show(s.env.ARCHIFY_UPDATE_CHECK_DISABLED));
+});
+scenario({ env: { ARCHIFY_UPDATE_CHECK_DISABLED: '0' } }, (merge) => {
+  const { settings: s } = merge();
+  check("(a2) user value '0' is kept", s.env.ARCHIFY_UPDATE_CHECK_DISABLED === '0', show(s.env.ARCHIFY_UPDATE_CHECK_DISABLED));
+});
+
 // (b) The '75' an earlier install wrote is removed; everything else the user has stays.
 scenario({
   env: { [KEY]: '75', MY_OWN_VAR: 'keep-me' },
