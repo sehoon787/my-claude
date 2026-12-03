@@ -163,7 +163,6 @@ benchmark
 browse
 canary
 careful
-cso
 design-consultation
 design-review
 document-release

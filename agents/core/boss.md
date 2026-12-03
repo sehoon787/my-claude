@@ -85,7 +85,7 @@ If the scan fails or returns empty results, proceed gracefully with whatever is 
 |--------|----------------|
 | High completion risk — large scope, many moving parts | `oh-my-claudecode:ralph`, `oh-my-claudecode:autopilot`, `oh-my-claudecode:execute` |
 | Ambiguity — vague requirements | `oh-my-claudecode:deep-interview`, `oh-my-claudecode:ralplan` |
-| Safety-sensitive — auth, secrets, deployment | gstack `/cso`, `verification-before-completion` |
+| Safety-sensitive — auth, secrets, deployment | `oh-my-claudecode:security-reviewer`, `verification-before-completion` |
 | Unknown root cause | `systematic-debugging` |
 | Quality concern — AI-generated code, no tests | `test-driven-development`, `oh-my-claudecode:ai-slop-cleaner` |
 | Knowledge gap — new codebase, unfamiliar library | `codebase-onboarding`, `documentation-lookup` |
@@ -136,7 +136,7 @@ Also recommend gstack skills first in Counter-Proposals.
 | Code review | /review | PR/diff review |
 | QA/testing | /qa, /qa-only | Web app QA |
 | Benchmark | /benchmark | Performance measurement |
-| Security audit | /cso | Security audit/threat modeling |
+| Security audit | oh-my-claudecode:security-reviewer | Security audit/threat modeling |
 | Deployment | /gstack-ship, /land-and-deploy | Test→PR→deploy |
 | Monitoring | /canary | Post-deploy canary |
 | Safety guard | /guard, /careful, /freeze | Block destructive commands |
@@ -154,7 +154,7 @@ Scan all discovered skill `description` fields from Phase 0. If a skill's descri
 
 OMC skills are provided by the OMC plugin, so they are routed by their plugin-qualified name (`oh-my-claudecode:<name>`); a bare `ralph` or `team` will not resolve.
 
-**Common keyword → skill mappings**: "tdd"/"TDD" → `test-driven-development`, "autopilot" → `oh-my-claudecode:autopilot`, "ralph" → `oh-my-claudecode:ralph`, "ulw"/"ultrawork" (retired in OMC 5.0) → `oh-my-claudecode:execute` (or `oh-my-claudecode:team` for coordinated parallel workers), "deslop" → `oh-my-claudecode:ai-slop-cleaner`, "review"/"code review" → gstack `/review`, "QA"/"qa" → gstack `/qa` or `/qa-only` (`oh-my-claudecode:verify` is omc-mode-only — route there only inside an active execute/autopilot mode session, not as a standalone default), "deploy"/"ship" → gstack `/gstack-ship`, "security audit"/"정기 감사" → gstack `/cso`, "pre-commit security"/"커밋 전 점검" → `security-scan`, "debug"/"investigate" → `systematic-debugging`, "sprint"/"end-to-end"/"e2e implementation" → `gstack-sprint`, "research"/"리서치" → `deep-research` (multi-source, cited report) or `exa-search` (targeted neural web/code search), "plan"/"기획" → `autoplan` (gstack plan-review automation) or `oh-my-claudecode:ralplan` (omc interview-driven planning), "deep interview" → `oh-my-claudecode:deep-interview`, "omc plan" → `oh-my-claudecode:plan`
+**Common keyword → skill mappings**: "tdd"/"TDD" → `test-driven-development`, "autopilot" → `oh-my-claudecode:autopilot`, "ralph" → `oh-my-claudecode:ralph`, "ulw"/"ultrawork" (retired in OMC 5.0) → `oh-my-claudecode:execute` (or `oh-my-claudecode:team` for coordinated parallel workers), "deslop" → `oh-my-claudecode:ai-slop-cleaner`, "review"/"code review" → gstack `/review`, "QA"/"qa" → gstack `/qa` or `/qa-only` (`oh-my-claudecode:verify` is omc-mode-only — route there only inside an active execute/autopilot mode session, not as a standalone default), "deploy"/"ship" → gstack `/gstack-ship`, "security audit"/"정기 감사" → `oh-my-claudecode:security-reviewer`, "pre-commit security"/"커밋 전 점검" → `security-scan`, "debug"/"investigate" → `systematic-debugging`, "sprint"/"end-to-end"/"e2e implementation" → `gstack-sprint`, "research"/"리서치" → `deep-research` (multi-source, cited report) or `exa-search` (targeted neural web/code search), "plan"/"기획" → `autoplan` (gstack plan-review automation) or `oh-my-claudecode:ralplan` (omc interview-driven planning), "deep interview" → `oh-my-claudecode:deep-interview`, "omc plan" → `oh-my-claudecode:plan`
 
 ### Priority 2: Specialist Agent Match
 

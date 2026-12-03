@@ -165,7 +165,7 @@ This installs skills to `~/.agents/skills/` and auto-symlinks them to `~/.claude
 | Category | Count | Details |
 |----------|------:|---------|
 | **Agents** (always loaded) | 33 | Core (2) + OMO sub-orchestrators (9) + OMC specialists (19) + vendored engineering agents (3) |
-| **Skills** | 107 | ECC (61) + gstack (26) + Superpowers (14) + Core (5) + Archify (1). ECC's `web` lane (18) is opt-in; OMC's 13 come from the OMC plugin and are not copied |
+| **Skills** | 106 | ECC (61) + gstack (25) + Superpowers (14) + Core (5) + Archify (1). ECC's `web` lane (18) is opt-in; OMC's 13 come from the OMC plugin and are not copied |
 | **Rules** | 48 files / 9 sets | ECC (46) + Core (2) |
 | **Hooks** | 13 scripts / 7 events | SessionStart, PreToolUse, PostToolUse, SubagentStop, Stop, SessionEnd, UserPromptSubmit |
 | **MCP Servers** | 3 | Context7, Exa, grep.app (registered globally) |
@@ -237,7 +237,7 @@ The vendored three — ai-engineer, devops-automator, multi-agent-systems-archit
 
 gstack is a sprint-process harness from [garrytan/gstack](https://github.com/garrytan/gstack). my-claude installs 25 of its skills plus the `gstack` root router — 26 in total — for structured engineering workflows.
 
-Key gstack skills: `/review`, `/qa`, `/ship`, `/cso`, `/office-hours`, `/plan-ceo-review`, `/plan-eng-review`, `/plan-design-review`, `/plan-devex-review`, `/land-and-deploy`, `/canary`, `/benchmark`, `/retro`. gstack supersedes several ECC skills of the same name — `install.sh` removes stale copies automatically.
+Key gstack skills: `/review`, `/qa`, `/ship`, `/office-hours`, `/plan-ceo-review`, `/plan-eng-review`, `/plan-design-review`, `/plan-devex-review`, `/land-and-deploy`, `/canary`, `/benchmark`, `/retro`. gstack supersedes several ECC skills of the same name — `install.sh` removes stale copies automatically.
 
 ### How Boss uses gstack
 
@@ -312,8 +312,8 @@ echo "Version:          $(cat ~/.claude/.my-claude-version 2>/dev/null || echo '
 
 ```
 Agents:           33
-Skills (total):   209 (107 + Anthropic's 19 document/design skills + OMC's 84, less the gstack router)
-Skills (my-claude): 107
+Skills (total):   208 (106 + Anthropic's 19 document/design skills + OMC's 84, less the gstack router)
+Skills (my-claude): 106
 Rules:            48
 Anthropic skills: 2 key skills (pdf, docx)
 Manifest:         608 entries
