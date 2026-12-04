@@ -46,8 +46,8 @@
     "installCommand": "git clone --depth 1",
     "updateCommand": "git pull --ff-only",
     "syncFrequency": "on-install",
-    "pinned_sha": "3d435525a52473acc51edfe94e5e293294d6b52a",
-    "pinned_date": "2026-12-03",
+    "pinned_sha": "bb49fa6b71e28bccd4630a7191c51a52e840f9ea",
+    "pinned_date": "2026-12-04",
     "license": "MIT"
   },
   "superpowers": {
