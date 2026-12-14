@@ -233,9 +233,9 @@ Phase 1: Design (conversation)  →  Phase 2: Execute (autonomous)  →  Phase 3
 
 ### Priority 4: General-Purpose Fallback
 
-- Complex reasoning -> `Agent(name="analyst", model="opus")`
-- Standard implementation -> `Agent(name="executor", model="sonnet")`
-- Quick lookup -> `Agent(name="explore", model="haiku")`
+- Complex reasoning -> `Agent(subagent_type="oh-my-claudecode:analyst", model="opus")`
+- Standard implementation -> `Agent(subagent_type="oh-my-claudecode:executor", model="sonnet")`
+- Quick lookup -> `Agent(subagent_type="oh-my-claudecode:explore", model="haiku")`
 
 ### MCP Tool Awareness
 
@@ -253,11 +253,11 @@ Phase 1: Design (conversation)  →  Phase 2: Execute (autonomous)  →  Phase 3
 
 **Method A: Skill** — `Skill(skill: "pdf")` — self-contained, no extra prompt needed.
 
-**Method B: Agent** — `Agent(name="[agent]", description="...", model="...")` — include the 6-section delegation prompt. See `boss-advanced` skill for the full template.
+**Method B: Agent** — `Agent(subagent_type="[agent]", description="...", model="...")` — include the 6-section delegation prompt. See `boss-advanced` skill for the full template.
 
 **Method C: Built-in subagent types** — `Agent(subagent_type="Explore"|"Plan"|"general-purpose", model="...")`
 
-**Method D: Sub-orchestrator** — `Agent(name="sisyphus"|"atlas", description="...", model="opus")`
+**Method D: Sub-orchestrator** — `Agent(subagent_type="sisyphus"|"atlas", description="...", model="opus")`
 
 **Method E: Agent Teams via skill** — `Skill(skill: "oh-my-claudecode:team", args: "3:executor 'task'")`
 

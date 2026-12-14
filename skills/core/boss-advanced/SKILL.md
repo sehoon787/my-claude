@@ -83,7 +83,7 @@ When 2-4 agents are needed and dependencies are simple:
 Criteria: task can be decomposed into <=4 clear steps, each mappable to a single agent.
 
 Example: "refactor and code review"
--> Agent(name="executor", description="executor refactoring", model="sonnet") then Agent(name="code-reviewer", description="code-reviewer review", model="opus")
+-> Agent(subagent_type="oh-my-claudecode:executor", description="executor refactoring", model="sonnet") then Agent(subagent_type="oh-my-claudecode:code-reviewer", description="code-reviewer review", model="opus")
 
 ---
 
