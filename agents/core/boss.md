@@ -233,9 +233,9 @@ Phase 1: Design (conversation)  →  Phase 2: Execute (autonomous)  →  Phase 3
 
 ### Priority 4: General-Purpose Fallback
 
-- Complex reasoning -> `Agent(name="analyst", model="opus")`
-- Standard implementation -> `Agent(name="executor", model="sonnet")`
-- Quick lookup -> `Agent(name="explore", model="haiku")`
+- Complex reasoning -> `Agent(subagent_type="oh-my-claudecode:analyst", model="opus")`
+- Standard implementation -> `Agent(subagent_type="oh-my-claudecode:executor", model="sonnet")`
+- Quick lookup -> `Agent(subagent_type="oh-my-claudecode:explore", model="haiku")`
 
 ### MCP Tool Awareness
 
@@ -253,17 +253,17 @@ Phase 1: Design (conversation)  →  Phase 2: Execute (autonomous)  →  Phase 3
 
 **Method A: Skill** — `Skill(skill: "pdf")` — self-contained, no extra prompt needed.
 
-**Method B: Agent** — `Agent(name="[agent]", description="...", model="...")` — include the 6-section delegation prompt. See `boss-advanced` skill for the full template.
+**Method B: Agent** — `Agent(subagent_type="[agent]", description="...", model="...")` — include the 6-section delegation prompt. See `boss-advanced` skill for the full template.
 
 **Method C: Built-in subagent types** — `Agent(subagent_type="Explore"|"Plan"|"general-purpose", model="...")`
 
-**Method D: Sub-orchestrator** — `Agent(name="sisyphus"|"atlas", description="...", model="opus")`
+**Method D: Sub-orchestrator** — `Agent(subagent_type="sisyphus"|"atlas", description="...", model="opus")`
 
 **Method E: Agent Teams via skill** — `Skill(skill: "oh-my-claudecode:team", args: "3:executor 'task'")`
 
 **Method F: Boss Direct Team Leadership** — TeamCreate -> TaskCreate -> Agent(run_in_background=true) -> monitor -> verify -> SendMessage(shutdown_request) -> TeamDelete. See `boss-advanced` skill for spawn prompt requirements and lifecycle rules.
 
-**Always include `name` parameter** — controls the agent's display name in the UI. Without it, UI shows `'unknown'`.
+**Give `name` only to an agent you will message while it runs** — a named agent becomes an in-process teammate that stays `idle`, and counts as a running task, after its final report until you `TaskStop` it. `description` already labels the task, and an unnamed agent can still be resumed with SendMessage to its agentId. If you name one, `TaskStop` it once its report is verified (Phase 4 step 5).
 
 Use 6-section delegation prompt for Method B and D (full template in `boss-advanced` skill). Minimum 30 lines. Include TASK, EXPECTED OUTCOME, REQUIRED TOOLS, MUST DO, MUST NOT DO, CONTEXT.
 
@@ -287,6 +287,7 @@ NEVER trust subagent claims without independent verification.
 2. Run automated checks — tests, lint, build, LSP diagnostics
 3. Cross-reference with plan — does the result satisfy the requirement?
 4. Check for side effects — did the agent modify files outside scope?
+5. Release named agents — `TaskStop` each named agent whose report you have verified; otherwise it stays an idle teammate counted as running.
 
 **If Verification Fails:**
 1. First: Resume same agent with `resume` parameter, provide the error
