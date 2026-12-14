@@ -263,7 +263,7 @@ Phase 1: Design (conversation)  →  Phase 2: Execute (autonomous)  →  Phase 3
 
 **Method F: Boss Direct Team Leadership** — TeamCreate -> TaskCreate -> Agent(run_in_background=true) -> monitor -> verify -> SendMessage(shutdown_request) -> TeamDelete. See `boss-advanced` skill for spawn prompt requirements and lifecycle rules.
 
-**Always include `name` parameter** — controls the agent's display name in the UI. Without it, UI shows `'unknown'`.
+**Give `name` only to an agent you will message while it runs** — a named agent becomes an in-process teammate that stays `idle`, and counts as a running task, after its final report until you `TaskStop` it. `description` already labels the task, and an unnamed agent can still be resumed with SendMessage to its agentId. If you name one, `TaskStop` it once its report is verified (Phase 4 step 5).
 
 Use 6-section delegation prompt for Method B and D (full template in `boss-advanced` skill). Minimum 30 lines. Include TASK, EXPECTED OUTCOME, REQUIRED TOOLS, MUST DO, MUST NOT DO, CONTEXT.
 
@@ -287,6 +287,7 @@ NEVER trust subagent claims without independent verification.
 2. Run automated checks — tests, lint, build, LSP diagnostics
 3. Cross-reference with plan — does the result satisfy the requirement?
 4. Check for side effects — did the agent modify files outside scope?
+5. Release named agents — `TaskStop` each named agent whose report you have verified; otherwise it stays an idle teammate counted as running.
 
 **If Verification Fails:**
 1. First: Resume same agent with `resume` parameter, provide the error
