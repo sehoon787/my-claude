@@ -393,7 +393,7 @@ Funktionen, die speziell für dieses Projekt entwickelt wurden und über das hin
 |--------|-----|-------|------|
 | [everything-claude-code](https://github.com/affaan-m/everything-claude-code) | `4adeee6` | 2026-11-22 | [compare](https://github.com/affaan-m/everything-claude-code/compare/4adeee6...HEAD) |
 | [oh-my-claudecode](https://github.com/Yeachan-Heo/oh-my-claudecode) | `a1ae209` | 2026-12-03 | [compare](https://github.com/Yeachan-Heo/oh-my-claudecode/compare/a1ae209...HEAD) |
-| [gstack](https://github.com/garrytan/gstack) | `3d43552` | 2026-12-03 | [compare](https://github.com/garrytan/gstack/compare/3d43552...HEAD) |
+| [gstack](https://github.com/garrytan/gstack) | `bb49fa6` | 2026-12-04 | [compare](https://github.com/garrytan/gstack/compare/bb49fa6...HEAD) |
 | [superpowers](https://github.com/obra/superpowers) | `22f0b46` | 2026-11-13 | [compare](https://github.com/obra/superpowers/compare/22f0b46...HEAD) |
 | [archify](https://github.com/tt-a1i/archify) | `0bca221` (`v3.3.4`) | 2026-12-01 | [compare](https://github.com/tt-a1i/archify/compare/0bca221...HEAD) |
 
