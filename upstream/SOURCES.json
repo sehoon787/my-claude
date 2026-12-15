@@ -46,16 +46,16 @@
     "installCommand": "git clone --depth 1",
     "updateCommand": "git pull --ff-only",
     "syncFrequency": "on-install",
-    "pinned_sha": "3d435525a52473acc51edfe94e5e293294d6b52a",
-    "pinned_date": "2026-12-03",
+    "pinned_sha": "357429f3fdc3eb8d833a857ab3892df049e32a58",
+    "pinned_date": "2026-12-14",
     "license": "MIT"
   },
   "superpowers": {
     "repo": "https://github.com/obra/superpowers",
     "path": "upstream/superpowers",
     "method": "submodule",
-    "pinned_sha": "22f0b463e7a5e579904dd6211a520321035526f7",
-    "pinned_date": "2026-11-13",
+    "pinned_sha": "522986dabe61efd8bee711a6ffe30df679cf6195",
+    "pinned_date": "2026-12-14",
     "license": "MIT"
   },
   "archify": {
