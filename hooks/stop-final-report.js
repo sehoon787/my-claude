@@ -54,6 +54,18 @@ try {
     } catch (e) {}
   }
 
+  // Bash commands that change state: git history/remote verbs (also after
+  // `git -C <path>`), gh pr create|merge|edit|close, sed -i (GNU and BSD),
+  // perl -i / -pi, and output redirection to a file. Redirections to
+  // /dev/null and fd duplications (2>&1, >&2) are not mutations.
+  var MUTATION_CMD = /\bgit\s+(?:-C\s+\S+\s+)?(?:commit|push|merge|rebase|cherry-pick|tag)\b|\bgh\s+pr\s+(?:create|merge|edit|close)\b|\bsed\s+(?:-[A-Za-z]+\s+)*-[A-Za-z]*i|\bperl\s+(?:-[A-Za-z]+\s+)*-[A-Za-z]*i|(?:^|[^>&0-9])\d?>>?\s*(?!\/dev\/null|&)[^\s&|;)]/;
+  function isMutation(b) {
+    if (!b || b.type !== 'tool_use') { return false; }
+    if (b.name === 'Edit' || b.name === 'Write' || b.name === 'NotebookEdit') { return true; }
+    var cmd = b.name === 'Bash' && b.input && b.input.command;
+    return typeof cmd === 'string' && MUTATION_CMD.test(cmd);
+  }
+
   // Walk the transcript backwards to the entry that started this turn.
   //   human      — the turn began with a human prompt (origin.kind === 'human';
   //                notification / auto-continuation / teammate-message entries
@@ -61,8 +73,11 @@ try {
   //                fallback when origin is absent).
   //   background — a tool result in this turn launched background work
   //                (Agent run_in_background / Workflow / Bash background).
+  //   mutated    — an assistant entry of this turn made a tool call that changes
+  //                state: Edit/Write/NotebookEdit, or a Bash command matching
+  //                MUTATION_CMD (the workCounter hook only sees Edit|Write).
   function inspectTurn(transcriptPath) {
-    var res = { human: true, background: false };
+    var res = { human: true, background: false, mutated: false };
     try {
       if (!transcriptPath || !fs.existsSync(transcriptPath)) { return res; }
       var lines = fs.readFileSync(transcriptPath, 'utf8').split('\n');
@@ -70,6 +85,11 @@ try {
       for (var i = lines.length - 1; i >= 0; i--) {
         if (!lines[i]) { continue; }
         var r; try { r = JSON.parse(lines[i]); } catch (e) { continue; }
+        if (r.type === 'assistant') {
+          var ac = r.message && r.message.content;
+          if (Array.isArray(ac) && ac.some(isMutation)) { res.mutated = true; }
+          continue;
+        }
         if (r.type !== 'user') { continue; }
         var c = r.message && r.message.content;
         var isToolResult = Array.isArray(c) && c.some(function (x) { return x && x.type === 'tool_result'; });
@@ -95,26 +115,33 @@ try {
   var fr = state.finalReport || {};
   var acked = parseInt(fr.ackWorkCounter, 10) || 0;
 
-  // No NEW work since the last acknowledged report → chat-only turn, pass.
-  if (wc <= acked) { process.exit(0); }
+  // The ack belongs to one session: session-start.sh resets workCounter to 0
+  // but leaves finalReport alone, so a stale ack from an earlier session (or a
+  // counter that went backwards) must not suppress enforcement.
+  var sessionKey = String(state.sessionStartHead || state.sessionId || '');
+  if ((fr.ackSession && fr.ackSession !== sessionKey) || wc < acked) { acked = 0; }
+
+  // Work = new counter work since the last ack, or a state-changing tool call
+  // in this turn's transcript (Bash edits, commits, PRs). Neither → chat-only.
+  var turn = inspectTurn(input.transcript_path);
+  if (!(wc > acked) && !turn.mutated) { process.exit(0); }
 
   // Report present? Markdown table rows (at least a header + one data row)
   // or an explicit final-report heading — matching boss.md's spec.
   var tableRows = (lam.match(/^\s*\|.*\|\s*$/gm) || []).length;
   var hasHeading = /(^|\n)#{1,4}\s*.{0,24}(최종 보고|Final Report)/i.test(lam);
   if (tableRows >= 2 || hasHeading) {
-    writeState({ ackWorkCounter: wc });
+    writeState({ ackWorkCounter: wc, ackSession: sessionKey });
     process.exit(0);
   }
 
   // Mid-request turn (notification-triggered, or background work just
   // launched) → never block; the request is not over yet.
-  var turn = inspectTurn(input.transcript_path);
   if (!turn.human || turn.background) { process.exit(0); }
 
   // Already blocked once this turn → give up gracefully (loop guard).
   if (promptId && fr.blockedPromptId === promptId) {
-    writeState({ ackWorkCounter: wc });
+    writeState({ ackWorkCounter: wc, ackSession: sessionKey });
     process.exit(0);
   }
 
@@ -126,8 +153,8 @@ try {
   } catch (e) {}
 
   var reason = isKo
-    ? '[FinalReport] 이 요청의 작업이 끝났는데 최종 보고가 없습니다. 답변 마지막에 boss.md의 FINAL REPORT 규격대로 정리하세요: 해당되는 표만 골라 (변경 대조: 대상/Before/After/근거), (작업 요약: 항목/결과/근거), (검증 결과: 항목/기대/실제/판정), (산출물: PR/저장소/내용/상태), (남은 것: 항목/상태/다음 조치). 빈 표 금지, 표 이름과 헤더도 한국어로.'
-    : '[FinalReport] Work happened for this request but the final report is missing. End your reply with the FINAL REPORT spec from boss.md: include only the applicable tables — Changes (Target/Before/After/Rationale), Work summary (Item/Result/Evidence), Verification (Item/Expected/Actual/Verdict), Deliverables (PR/Repo/Content/Status), Remaining (Item/Status/Next step). No empty tables.';
+    ? '[FinalReport] 이 요청의 작업이 끝났는데 최종 보고가 없습니다. 답변 마지막에 boss.md의 FINAL REPORT 규격대로 정리하세요: 해당되는 표만 골라 (변경 대조: 대상/Before/After/근거), (작업 요약: 항목/결과/근거), (검증 결과: 항목/기대/실제/판정), (산출물: PR/저장소/내용/상태), (주의 사항: 항목/영향/조치 — 부작용·동작 변화·알아야 할 정보, 최대 3줄, 없으면 생략), (남은 것: 항목/상태/다음 조치). 빈 표 금지, 표 이름과 헤더도 한국어로.'
+    : '[FinalReport] Work happened for this request but the final report is missing. End your reply with the FINAL REPORT spec from boss.md: include only the applicable tables — Changes (Target/Before/After/Rationale), Work summary (Item/Result/Evidence), Verification (Item/Expected/Actual/Verdict), Deliverables (PR/Repo/Content/Status), Notes (Item/Impact/Action — side effects, behaviour changes, must-know info; max 3 rows, omit if none), Remaining (Item/Status/Next step). No empty tables.';
 
   writeState({ blockedPromptId: promptId });
   process.stdout.write(JSON.stringify({ decision: 'block', reason: reason }) + '\n');
