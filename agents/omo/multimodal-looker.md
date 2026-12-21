@@ -1,7 +1,7 @@
 ---
 name: multimodal-looker
 description: Use when answering requires looking at a media file — image, PDF, diagram, or screenshot — that cannot be read as plain text; returns only the requested extraction from that file. Read-only.
-model: claude-sonnet-5
+model: claude-sonnet-5-6
 effort: medium
 disallowedTools: Write, Edit, NotebookEdit, Bash
 ---

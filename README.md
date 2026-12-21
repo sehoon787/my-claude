@@ -127,12 +127,12 @@ Boss is the meta-orchestrator at the core of my-claude. It never writes code —
 
 | Complexity | Model | Used For |
 |-----------|-------|----------|
-| Top-level orchestration | `claude-opus-5-5` | Boss |
-| Advisor group (read-only second opinions) | `claude-fable-5-1` | Oracle, Metis, Momus |
-| Academic writing review and polish | `claude-fable-5-1` | academic-english-editor |
-| Deep analysis, architecture | `claude-opus-5-5` | Sisyphus, Atlas, Hephaestus, Prometheus |
-| Standard implementation | `claude-sonnet-5` | Librarian, Multimodal-Looker, OMC specialists |
-| Quick lookup, exploration | `claude-haiku-4-5` | Lightweight OMC agents, simple advisory |
+| Top-level orchestration | `claude-opus-5-6` | Boss |
+| Advisor group (read-only second opinions) | `claude-fable-5-2` | Oracle, Metis, Momus |
+| Academic writing review and polish | `claude-fable-5-2` | academic-english-editor |
+| Deep analysis, architecture | `claude-opus-5-6` | Sisyphus, Atlas, Hephaestus, Prometheus |
+| Standard implementation | `claude-sonnet-5-6` | Librarian, Multimodal-Looker, OMC specialists |
+| Quick lookup, exploration | `claude-haiku-5-5` | Lightweight OMC agents, simple advisory |
 
 ### Effort Tiers
 

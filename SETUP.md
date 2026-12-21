@@ -222,8 +222,8 @@ All 33 agents load on every session — there are no on-demand packs to activate
 
 | Group | Count | Path | Models | Effort |
 |-------|------:|------|--------|--------|
-| Core agents (boss, academic-english-editor) | 2 | `~/.claude/agents/` | `claude-opus-5-5`, `claude-fable-5-1` | 2× `xhigh` |
-| OMO sub-orchestrators and specialists | 9 | `~/.claude/agents/` | 4× `claude-opus-5-5`, 3× `claude-fable-5-1`, 2× `claude-sonnet-5` | 2× `xhigh`, 5× `high`, 2× `medium` |
+| Core agents (boss, academic-english-editor) | 2 | `~/.claude/agents/` | `claude-opus-5-6`, `claude-fable-5-2` | 2× `xhigh` |
+| OMO sub-orchestrators and specialists | 9 | `~/.claude/agents/` | 4× `claude-opus-5-6`, 3× `claude-fable-5-2`, 2× `claude-sonnet-5-6` | 2× `xhigh`, 5× `high`, 2× `medium` |
 | OMC specialists | 19 | `~/.claude/agents/` | opus / sonnet / haiku per agent | not set (upstream defaults) |
 | Vendored engineering agents | 3 | `~/.claude/agents/` | inherited from the caller | 1× `xhigh`, 2× `medium` |
 

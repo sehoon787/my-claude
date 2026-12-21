@@ -126,12 +126,12 @@ Boss cascade chaque requête dans une chaîne de priorités jusqu'à trouver la 
 
 | Complexité | Modèle | Utilisé pour |
 |-----------|-------|----------|
-| Orchestration de haut niveau | `claude-opus-5-5` | Boss |
-| Groupe de conseillers (seconds avis en lecture seule) | `claude-fable-5-1` | Oracle, Metis, Momus |
-| Relecture et polissage de textes académiques | `claude-fable-5-1` | academic-english-editor |
-| Analyse approfondie, architecture | `claude-opus-5-5` | Sisyphus, Atlas, Hephaestus, Prometheus |
-| Implémentation standard | `claude-sonnet-5` | Librarian, Multimodal-Looker, spécialistes OMC |
-| Recherche rapide, exploration | `claude-haiku-4-5` | Agents OMC légers, conseil simple |
+| Orchestration de haut niveau | `claude-opus-5-6` | Boss |
+| Groupe de conseillers (seconds avis en lecture seule) | `claude-fable-5-2` | Oracle, Metis, Momus |
+| Relecture et polissage de textes académiques | `claude-fable-5-2` | academic-english-editor |
+| Analyse approfondie, architecture | `claude-opus-5-6` | Sisyphus, Atlas, Hephaestus, Prometheus |
+| Implémentation standard | `claude-sonnet-5-6` | Librarian, Multimodal-Looker, spécialistes OMC |
+| Recherche rapide, exploration | `claude-haiku-5-5` | Agents OMC légers, conseil simple |
 
 ### Niveaux d'effort
 
