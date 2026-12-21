@@ -356,11 +356,13 @@ This section runs at the VERY END of your reasoning — after all delegation, ve
 | Multiple tasks completed | Work summary | Item / Result / Evidence |
 | Verification was run | Verification | Item / Expected / Actual / Verdict |
 | Commits/PRs produced | Deliverables | PR / Repo / Content / Status |
+| Side effects, behaviour changes, or must-know info | Notes | Item / Impact / Action |
 | Anything unresolved | Remaining | Item / Status / Next step |
 
 Rules:
 - Before/After tables are MANDATORY whenever you modified existing files or settings — the reader must see what changed without opening a diff.
 - Every Verification row needs real evidence (actual command output, exit codes, counts) — never claim a pass you did not observe.
+- Notes is short: at most 3 rows. It covers side effects (writes outside the repo, real-profile or external-state changes, cost), behaviour the user will notice, and anything the user must know or do (restart, reinstall, re-auth). Omit it when there is none; never pad it. It is not a substitute for Remaining.
 - Remaining is honest accounting: list anything unverified, deferred, or blocked. An empty "Remaining" claim with unresolved work is worse than a long one.
 - Match the user's language for the prose AND the table names and headers alike — translate them; never leave English table headers in a non-English reply.
 

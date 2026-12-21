@@ -13,18 +13,22 @@ const teammate = (t) => ({ type: 'user', message: { role: 'user', content: 'Anot
 const tool = (t) => ({ type: 'user', message: { role: 'user', content: [{ type: 'tool_result', content: t }] } });
 const asst = () => ({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'text', text: 'ok' }] } });
 
-function run(name, { entries, lam, workCounter = 5, acked = 0, blockedPromptId, promptId = 'p1' }, expect) {
+const bash = (command) => ({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'tool_use', name: 'Bash', input: { command } }] } });
+
+function run(name, { entries, lam, workCounter = 5, acked = 0, ackSession, sessionStartHead, blockedPromptId, promptId = 'p1' }, expect) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sfr-'));
   fs.mkdirSync(path.join(dir, '.briefing'));
   fs.writeFileSync(path.join(dir, '.briefing', 'INDEX.md'), '---\nlanguage: ko\n---\n# x\n');
-  fs.writeFileSync(path.join(dir, '.briefing', 'state.json'), JSON.stringify({ workCounter, finalReport: { ackWorkCounter: acked, blockedPromptId } }));
+  fs.writeFileSync(path.join(dir, '.briefing', 'state.json'), JSON.stringify({ workCounter, sessionStartHead, finalReport: { ackWorkCounter: acked, ackSession, blockedPromptId } }));
   const tp = path.join(dir, 't.jsonl');
   fs.writeFileSync(tp, entries.map((e) => JSON.stringify(e)).join('\n') + '\n');
   const out = cp.spawnSync('node', [HOOK], { cwd: dir, input: JSON.stringify({ hook_event_name: 'Stop', prompt_id: promptId, transcript_path: tp, last_assistant_message: lam }), encoding: 'utf8' });
   const blocked = /"decision":"block"/.test(out.stdout);
   const state = JSON.parse(fs.readFileSync(path.join(dir, '.briefing', 'state.json'), 'utf8'));
   const ack = (state.finalReport || {}).ackWorkCounter || 0;
-  const ok = blocked === expect.blocked && (expect.ack === undefined || ack === expect.ack);
+  const ackSess = (state.finalReport || {}).ackSession;
+  const reasonOk = expect.reason === undefined || out.stdout.includes(expect.reason);
+  const ok = blocked === expect.blocked && (expect.ack === undefined || ack === expect.ack) && (expect.ackSession === undefined || ackSess === expect.ackSession) && reasonOk;
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}  (blocked=${blocked}, ack=${ack})`);
   fs.rmSync(dir, { recursive: true, force: true });
   return ok;
@@ -44,6 +48,18 @@ const results = [
   run('missing transcript → falls back to enforcing', { entries: [], lam: NO_REPORT }, { blocked: true }),
   run('teammate-message turn, work, no report → pass (mid-request)', { entries: [human('do x'), asst(), teammate('idle_notification'), asst()], lam: NO_REPORT }, { blocked: false, ack: 0 }),
   run('teammate-message turn, report present → pass + ack', { entries: [human('do x'), teammate('idle_notification'), asst()], lam: REPORT }, { blocked: false, ack: 5 }),
+  run('stale ack from previous session, no report → block', { entries: [human('do x'), tool('edited'), asst()], lam: NO_REPORT, workCounter: 2, acked: 3, ackSession: 'old', sessionStartHead: 'new' }, { blocked: true }),
+  run('stale ack with no ackSession recorded, counter went backwards → block', { entries: [human('do x'), tool('edited'), asst()], lam: NO_REPORT, workCounter: 2, acked: 3, sessionStartHead: 'new' }, { blocked: true }),
+  run('stale ack from previous session, report → pass + ack rewritten with session', { entries: [human('do x'), tool('edited'), asst()], lam: REPORT, workCounter: 2, acked: 3, ackSession: 'old', sessionStartHead: 'new' }, { blocked: false, ack: 2, ackSession: 'new' }),
+  run('wc=0, Bash git -C commit this turn, no report → block', { entries: [human('do x'), bash('git -C /x commit -m y'), tool('ok'), asst()], lam: NO_REPORT, workCounter: 0 }, { blocked: true }),
+  run('wc=0, read-only Bash this turn, no report → pass', { entries: [human('look'), bash('ls 2>/dev/null; grep -n foo bar'), tool('ok'), asst()], lam: NO_REPORT, workCounter: 0 }, { blocked: false }),
+  run('wc=0, redirect-ish read-only Bash (2>&1, >&2) → pass', { entries: [human('look'), bash('ls 2>&1 | head; echo hi >&2; cat x >/dev/null'), tool('ok'), asst()], lam: NO_REPORT, workCounter: 0 }, { blocked: false }),
+  run('wc=0, sed -i / perl -pi / file redirect → block', { entries: [human('do x'), bash("sed -i '' 's/a/b/' f"), tool('ok'), asst()], lam: NO_REPORT, workCounter: 0 }, { blocked: true }),
+  run('wc=0, perl -pi → block', { entries: [human('do x'), bash("perl -pi -e 's/a/b/' f"), tool('ok'), asst()], lam: NO_REPORT, workCounter: 0 }, { blocked: true }),
+  run('wc=0, echo > file → block', { entries: [human('do x'), bash('echo hi > out.txt'), tool('ok'), asst()], lam: NO_REPORT, workCounter: 0 }, { blocked: true }),
+  run('wc=0, gh pr merge → block', { entries: [human('do x'), bash('gh pr merge 5 --squash'), tool('ok'), asst()], lam: NO_REPORT, workCounter: 0 }, { blocked: true }),
+  run('wc=0, Bash mutation in a PREVIOUS turn only → pass', { entries: [human('do x'), bash('git commit -m y'), tool('ok'), asst(), human('what now?'), asst()], lam: NO_REPORT, workCounter: 0 }, { blocked: false }),
+  run('block reason includes 주의 사항 (ko)', { entries: [human('do x'), tool('edited'), asst()], lam: NO_REPORT }, { blocked: true, reason: '주의 사항' }),
 ];
 const failed = results.filter((r) => !r).length;
 console.log(failed ? `${failed} FAILED` : 'ALL PASSED');
