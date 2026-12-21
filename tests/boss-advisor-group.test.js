@@ -14,10 +14,10 @@ function check(name, ok, got) {
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${got === undefined ? '' : `  (got ${JSON.stringify(got)})`}`);
 }
 
-check('boss.md model is claude-opus-5-5', modelOf('agents/core/boss.md') === 'claude-opus-5-5', modelOf('agents/core/boss.md'));
+check('boss.md model is claude-opus-5-6', modelOf('agents/core/boss.md') === 'claude-opus-5-6', modelOf('agents/core/boss.md'));
 for (const advisor of ['oracle', 'metis', 'momus']) {
   const rel = `agents/omo/${advisor}.md`;
-  check(`${advisor}.md model is claude-fable-5-1`, modelOf(rel) === 'claude-fable-5-1', modelOf(rel));
+  check(`${advisor}.md model is claude-fable-5-2`, modelOf(rel) === 'claude-fable-5-2', modelOf(rel));
 }
 
 const boss = read('agents/core/boss.md');

@@ -13,8 +13,8 @@
 # Check 2 exists because check 1 cannot catch a nonexistent ID — it only knows
 # what to reject, not what to accept.
 #
-# Current generation (do NOT flag): claude-fable-5-1, claude-opus-5-5,
-# claude-sonnet-5, claude-haiku-4-5.
+# Current generation (do NOT flag): claude-fable-5-2, claude-opus-5-6,
+# claude-sonnet-5-6, claude-haiku-5-5.
 #
 # To roll forward on the next model generation, update OLD_MODEL_PATTERN,
 # VALID_MODELS, and (if a doc/migration file legitimately references an old
@@ -34,10 +34,12 @@ set -uo pipefail
 # CI (smoke.yml) calls this script with no override, so this default is the
 # single source of truth — do not duplicate it elsewhere.
 # `claude-fable-5([^-]|$)` matches the superseded Fable 5 without touching
-# Fable 5.1 — the trailing guard is what keeps `claude-fable-5-1` out of it.
-# `claude-opus-5([^-]|$)` uses the same idiom for the superseded Opus 5, so
-# `claude-opus-5-5` stays clear of it.
-OLD_MODEL_PATTERN="${OLD_MODEL_PATTERN:-claude-opus-4-[0-9]|claude-sonnet-4-[0-9]|claude-haiku-4-[0-4]|claude-fable-5([^-]|\$)|claude-opus-5([^-]|\$)|claude-(2|3)([.-]|\$)}"
+# the 5.x point releases — the trailing guard keeps `claude-fable-5-2` out of it.
+# `claude-opus-5([^-]|$)` and `claude-sonnet-5([^-]|$)` use the same idiom for
+# the superseded Opus 5 and Sonnet 5, so `claude-opus-5-6` and
+# `claude-sonnet-5-6` stay clear of them. Point releases one generation back
+# (Opus 5.5, Sonnet 5.5, Fable 5.1) are listed by exact ID.
+OLD_MODEL_PATTERN="${OLD_MODEL_PATTERN:-claude-opus-4-[0-9]|claude-sonnet-4-[0-9]|claude-haiku-4-[0-9]|claude-fable-5([^-]|\$)|claude-fable-5-1|claude-opus-5([^-]|\$)|claude-opus-5-5|claude-sonnet-5([^-]|\$)|claude-sonnet-5-5|claude-(2|3)([.-]|\$)}"
 
 # Path fragments to exclude from the scan (grep -E, matched against file path).
 #   - this script : VALID_MODELS below spells out real IDs, so the stale-ID
@@ -72,7 +74,7 @@ if [ -n "$hits" ]; then
   echo "FAIL: stale (previous-generation) model IDs found:"
   echo "$hits" | sed 's/^/  /'
   echo ""
-  echo "Update these to the current generation (claude-fable-5-1 / claude-opus-5-5 / claude-sonnet-5 / claude-haiku-4-5),"
+  echo "Update these to the current generation (claude-fable-5-2 / claude-opus-5-6 / claude-sonnet-5-6 / claude-haiku-5-5),"
   echo "or add a deliberate exception to EXCLUDE_PATHS in scripts/check-model-drift.sh."
   status=1
 fi
@@ -94,7 +96,7 @@ fi
 # generation — OLD_MODEL_PATTERN above already rejects them. Listing them as
 # valid here would put the two checks in direct contradiction. Bare aliases
 # are included because Claude Code resolves them and upstream agents use them.
-VALID_MODELS="${VALID_MODELS:-claude-fable-5-1 claude-mythos-5 claude-opus-5-5 claude-sonnet-5 claude-haiku-4-5 opus sonnet haiku}"
+VALID_MODELS="${VALID_MODELS:-claude-fable-5-2 claude-mythos-5 claude-opus-5-6 claude-sonnet-5-6 claude-haiku-5-5 opus sonnet haiku}"
 
 unknown=""
 while IFS= read -r line; do

@@ -51,7 +51,7 @@ Agents are Markdown files with YAML frontmatter.
 ---
 name: my-agent-name
 description: Use when a task needs X in order to Y.
-model: claude-sonnet-5
+model: claude-sonnet-5-6
 ---
 ```
 
@@ -68,10 +68,10 @@ model: claude-sonnet-5
 
 | Model | Use For |
 |-------|---------|
-| `claude-fable-5-1` | Read-only advisor group (Oracle, Metis, Momus) — highest-capability second opinions |
-| `claude-opus-5-5` | Top-level orchestration (Boss), deep reasoning, architecture, complex analysis |
-| `claude-sonnet-5` | Standard development work, orchestration |
-| `claude-haiku-4-5` | Fast lookups, lightweight agents, frequent invocation |
+| `claude-fable-5-2` | Read-only advisor group (Oracle, Metis, Momus) — highest-capability second opinions |
+| `claude-opus-5-6` | Top-level orchestration (Boss), deep reasoning, architecture, complex analysis |
+| `claude-sonnet-5-6` | Standard development work, orchestration |
+| `claude-haiku-5-5` | Fast lookups, lightweight agents, frequent invocation |
 
 ### Effort
 

@@ -1,7 +1,7 @@
 ---
 name: academic-english-editor
 description: Use when English academic prose in LaTeX or Markdown (a paper, thesis or chapter) needs an unanchored read-only review or a sentence-level polish that keeps numbers, citations and formatting intact; returns a findings file, or a before/after report plus an apply-ready Current/Replacement file. Never edits the document. (Fable)
-model: claude-fable-5-1
+model: claude-fable-5-2
 effort: xhigh
 disallowedTools: Edit, NotebookEdit
 ---

@@ -126,12 +126,12 @@ Boss leitet jede Anfrage durch eine Prioritätskette, bis die beste Übereinstim
 
 | Komplexität | Modell | Verwendet für |
 |-------------|--------|---------------|
-| Orchestrierung auf oberster Ebene | `claude-opus-5-5` | Boss |
-| Beratergruppe (schreibgeschützte Zweitmeinungen) | `claude-fable-5-1` | Oracle, Metis, Momus |
-| Wissenschaftliches Schreiben: Review und Feinschliff | `claude-fable-5-1` | academic-english-editor |
-| Tiefgehende Analyse, Architektur | `claude-opus-5-5` | Sisyphus, Atlas, Hephaestus, Prometheus |
-| Standardimplementierung | `claude-sonnet-5` | Librarian, Multimodal-Looker, OMC-Spezialisten |
-| Schnelle Suche, Erkundung | `claude-haiku-4-5` | Leichtgewichtige OMC-Agenten, einfache Beratung |
+| Orchestrierung auf oberster Ebene | `claude-opus-5-6` | Boss |
+| Beratergruppe (schreibgeschützte Zweitmeinungen) | `claude-fable-5-2` | Oracle, Metis, Momus |
+| Wissenschaftliches Schreiben: Review und Feinschliff | `claude-fable-5-2` | academic-english-editor |
+| Tiefgehende Analyse, Architektur | `claude-opus-5-6` | Sisyphus, Atlas, Hephaestus, Prometheus |
+| Standardimplementierung | `claude-sonnet-5-6` | Librarian, Multimodal-Looker, OMC-Spezialisten |
+| Schnelle Suche, Erkundung | `claude-haiku-5-5` | Leichtgewichtige OMC-Agenten, einfache Beratung |
 
 ### Effort-Stufen
 

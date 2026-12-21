@@ -126,12 +126,12 @@ Boss はすべてのリクエストを優先チェーンにカスケードし、
 
 | 複雑度 | モデル | 使用場面 |
 |-----------|-------|----------|
-| トップレベルのオーケストレーション | `claude-opus-5-5` | Boss |
-| アドバイザーグループ（読み取り専用のセカンドオピニオン） | `claude-fable-5-1` | Oracle、Metis、Momus |
-| 学術文章のレビューと推敲 | `claude-fable-5-1` | academic-english-editor |
-| 深い分析、アーキテクチャ | `claude-opus-5-5` | Sisyphus、Atlas、Hephaestus、Prometheus |
-| 標準的な実装 | `claude-sonnet-5` | Librarian、Multimodal-Looker、OMC スペシャリスト |
-| 簡単な検索、調査 | `claude-haiku-4-5` | 軽量な OMC エージェント、簡易アドバイザリー |
+| トップレベルのオーケストレーション | `claude-opus-5-6` | Boss |
+| アドバイザーグループ（読み取り専用のセカンドオピニオン） | `claude-fable-5-2` | Oracle、Metis、Momus |
+| 学術文章のレビューと推敲 | `claude-fable-5-2` | academic-english-editor |
+| 深い分析、アーキテクチャ | `claude-opus-5-6` | Sisyphus、Atlas、Hephaestus、Prometheus |
+| 標準的な実装 | `claude-sonnet-5-6` | Librarian、Multimodal-Looker、OMC スペシャリスト |
+| 簡単な検索、調査 | `claude-haiku-5-5` | 軽量な OMC エージェント、簡易アドバイザリー |
 
 ### Effort ティア
 
