@@ -86,7 +86,7 @@ curl -s https://raw.githubusercontent.com/sehoon787/my-claude/main/AI-INSTALL.md
 | 8 | <img src="https://github.com/getagentseal.png?size=32" width="20" height="20" align="center"/> **[codeburn](https://github.com/getagentseal/codeburn)** — getagentseal | 基于 Claude Code 与 Codex 本就写入的会话文件做本地优先的 token 与成本追踪 —— 无代理、无 API key，数据不离开本机。用量守卫 hooks 默认安装（`--no-codeburn-guard` 可跳过），且硬上限默认禁用：该值是根据会话记录按 API 标价估算的，在订阅制套餐下正常会话几分钟内就会达到默认的 $15，之后每次工具调用都会被拒绝。要设置自己的上限，请编辑 `~/.config/codeburn/guard.json` 中的 `hardUSD`。 | `npm i -g codeburn@0.9.25`；`install.sh` 还会启动或复用一个跨 harness 共享的仪表盘 —— 见「在哪里查看结果」。MIT。 |
 | 9 | <img src="https://github.com/oraios.png?size=32" width="20" height="20" align="center"/> **[serena](https://github.com/oraios/serena)** — oraios | 通过 MCP 使用语言服务器的符号图：`find_symbol`、`get_symbols_overview`、`find_referencing_symbols`、`replace_symbol_body`、`insert_after_symbol` —— 消耗的 token 随符号大小而非文件大小增长。 | `uv tool install -p 3.13 serena-agent==1.7.0`，注册为用户级 stdio MCP 服务器（`serena start-mcp-server --context claude-code --project-from-cwd`）。分发包整体遵循 GPL-3.0-or-later（PyPI 的 MIT classifier 并不准确）；作为外部服务器使用，从不收录进本仓库。 |
 | 10 | <img src="https://github.com/headroomlabs-ai.png?size=32" width="20" height="20" align="center"/> **[headroom](https://github.com/headroomlabs-ai/headroom)** — Headroom Labs | 工具输出压缩：`headroom mcp serve` 暴露 `headroom_compress`、`headroom_retrieve`、`headroom_stats`，让超大的工具结果不会整段进入对话记录。 | `uv tool install --python 3.13 "headroom-ai[all]==0.40.0"`，注册为 `headroom` stdio MCP 服务器；`install.sh` 还会启动或复用无副作用的持久配置 `agent-harness-shared`。Apache-2.0。 |
-| 11 | <img src="https://github.com/tt-a1i.png?size=32" width="20" height="20" align="center"/> **[archify](https://github.com/tt-a1i/archify)** — tt-a1i | 一个把架构、工作流、时序、数据流与生命周期图绘制为自包含 HTML 的 Agent skill —— 内联 SVG、明暗主题切换、PNG/JPEG/WebP/SVG 导出菜单，生成文件没有运行时依赖。它也接受粘贴的 Mermaid 作为输入方言。 | 子模块 `upstream/archify`，固定在标签 `v3.3.4`；`install.sh` 把上游的 `archify/` skill 目录复制到 `~/.claude/skills/archify`，因此安装时不会运行 `npx skills add`。 |
+| 11 | <img src="https://github.com/tt-a1i.png?size=32" width="20" height="20" align="center"/> **[archify](https://github.com/tt-a1i/archify)** — tt-a1i | 一个把架构、工作流、时序、数据流与生命周期图绘制为自包含 HTML 的 Agent skill —— 内联 SVG、明暗主题切换、PNG/JPEG/WebP/SVG 导出菜单，生成文件没有运行时依赖。它也接受粘贴的 Mermaid 作为输入方言。 | 子模块 `upstream/archify`，固定在标签 `v3.4.0`；`install.sh` 把上游的 `archify/` skill 目录复制到 `~/.claude/skills/archify`，因此安装时不会运行 `npx skills add`。 |
 | 12 | <img src="https://github.com/ast-grep.png?size=32" width="20" height="20" align="center"/> **[ast-grep](https://github.com/ast-grep/ast-grep)** — ast-grep | 理解语法树的结构化代码搜索与改写，让 Agent 匹配代码形状而非正则。 | `npm i -g @ast-grep/cli@0.45.3`。MIT。 |
 | 13 | <img src="https://github.com/upstash.png?size=32" width="20" height="20" align="center"/> **[context7](https://github.com/upstash/context7)** — Upstash | 与版本对应的最新库文档，让 Agent 读真实 API 而不是凭记忆。 | 托管 MCP 服务器 `https://mcp.context7.com/mcp`，由 `install.sh` 注册。 |
 | 14 | <img src="https://github.com/exa-labs.png?size=32" width="20" height="20" align="center"/> **[exa](https://github.com/exa-labs/exa-mcp-server)** — Exa Labs | 神经（语义）网页搜索，覆盖关键词检索会遗漏的资料。 | 托管 MCP 服务器 `https://mcp.exa.ai/mcp`，由 `install.sh` 注册。 |
@@ -388,11 +388,11 @@ my-claude 捆绑的工具会把结果写到不同位置 —— 下表列出各�
 
 | 来源 | SHA | 日期 | 差异 |
 |--------|-----|------|------|
-| [everything-claude-code](https://github.com/affaan-m/everything-claude-code) | `4adeee6` | 2026-11-22 | [compare](https://github.com/affaan-m/everything-claude-code/compare/4adeee6...HEAD) |
-| [oh-my-claudecode](https://github.com/Yeachan-Heo/oh-my-claudecode) | `a1ae209` | 2026-12-03 | [compare](https://github.com/Yeachan-Heo/oh-my-claudecode/compare/a1ae209...HEAD) |
-| [gstack](https://github.com/garrytan/gstack) | `3d43552` | 2026-12-03 | [compare](https://github.com/garrytan/gstack/compare/3d43552...HEAD) |
-| [superpowers](https://github.com/obra/superpowers) | `22f0b46` | 2026-11-13 | [compare](https://github.com/obra/superpowers/compare/22f0b46...HEAD) |
-| [archify](https://github.com/tt-a1i/archify) | `0bca221` (`v3.3.4`) | 2026-12-01 | [compare](https://github.com/tt-a1i/archify/compare/0bca221...HEAD) |
+| [everything-claude-code](https://github.com/affaan-m/everything-claude-code) | `2cf567c` | 2026-12-22 | [compare](https://github.com/affaan-m/everything-claude-code/compare/2cf567c...HEAD) |
+| [oh-my-claudecode](https://github.com/Yeachan-Heo/oh-my-claudecode) | `f4b71cb` | 2026-12-22 | [compare](https://github.com/Yeachan-Heo/oh-my-claudecode/compare/f4b71cb...HEAD) |
+| [gstack](https://github.com/garrytan/gstack) | `5f8995c` | 2026-12-22 | [compare](https://github.com/garrytan/gstack/compare/5f8995c...HEAD) |
+| [superpowers](https://github.com/obra/superpowers) | `522986d` | 2026-12-22 | [compare](https://github.com/obra/superpowers/compare/522986d...HEAD) |
+| [archify](https://github.com/tt-a1i/archify) | `50e924b` (`v3.4.0`) | 2026-12-22 | [compare](https://github.com/tt-a1i/archify/compare/50e924b...HEAD) |
 
 ---
 

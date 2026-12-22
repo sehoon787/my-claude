@@ -462,8 +462,9 @@ MANIFEST_TMP="$CLONE_TMPDIR/new-manifest.txt"
 # to $HOME/.claude with forward slashes — the exact format the cleanup reads.
 # It enumerates the destination subtree immediately after the copy, which only
 # stays equivalent to the source while nothing else writes into that directory.
-# A skill the agent runs `npm install` inside (archify) manifests from its
-# source tree instead, so runtime files there stay user-owned.
+# A skill whose installed directory collects runtime output (archify: rendered
+# diagrams and other output) manifests from its source tree instead, so those
+# files stay user-owned.
 manifest_dir() {
   local rel="$1"
   [ -d "$HOME/.claude/$rel" ] || return 0
@@ -1032,10 +1033,10 @@ if [ "$SKIP_ARCHIFY" = "0" ]; then
       mkdir -p "$target"
       cp -r "$src/." "$target/" 2>/dev/null || true
       # Manifest from the SOURCE tree, not manifest_dir on the destination:
-      # archify's SKILL.md tells the agent to run `npm install` inside the
-      # installed skill, so the destination also holds node_modules/ and
-      # rendered diagrams. Those runtime files are user-owned — never
-      # manifest-owned, so the cleanup above never deletes them.
+      # archify writes rendered diagrams and other runtime output into the
+      # installed skill directory, so the destination holds more than the
+      # source. Those runtime files are user-owned — never manifest-owned,
+      # so the cleanup above never deletes them.
       # `|| true` for the same reason manifest_dir carries one: a find that
       # trips on an unreadable path must not abort the install under `set -e`.
       ( cd "$src" && find . -type f ) \
