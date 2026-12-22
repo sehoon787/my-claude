@@ -1,7 +1,7 @@
 {
   "name": "my-claude",
   "description": "Dynamic orchestrator plugin — 30 curated agents, 50 curated skills, 13 hooks, and 3 MCP servers. Upstream sources linked via git submodules (everything-claude-code, oh-my-claudecode, gstack, superpowers)",
-  "version": "0.74.12",
+  "version": "0.74.13",
   "author": {
     "name": "sehoon787"
   }
