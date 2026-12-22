@@ -9,8 +9,8 @@
 # my-claude
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
-![Agents](https://img.shields.io/badge/agents-33-blue)
-![Skills](https://img.shields.io/badge/skills-106-purple)
+![Agents](https://img.shields.io/badge/agents-30-blue)
+![Skills](https://img.shields.io/badge/skills-50-purple)
 ![Rules](https://img.shields.io/badge/rules-48-orange)
 ![MCP Servers](https://img.shields.io/badge/MCP-3-green)
 ![Hooks](https://img.shields.io/badge/hooks-13-red)
@@ -18,7 +18,7 @@
 ![Workflows](https://img.shields.io/badge/workflows-2-blueviolet)
 
 **Harnais d'agents tout-en-un pour Claude Code.**
-**Un seul plugin, 33 agents sélectionnés prêts à l'emploi.**
+**Un seul plugin, 30 agents sélectionnés prêts à l'emploi.**
 
 Boss détecte automatiquement chaque agent, skill et outil MCP au démarrage,<br>
 puis route votre tâche vers le bon spécialiste. Aucun fichier de configuration. Aucun code superflu.
@@ -79,19 +79,18 @@ le reste arrive sous forme de CLI épinglées à une version, de serveurs MCP h�
 | 1 | <img src="https://github.com/Yeachan-Heo.png?size=32" width="20" height="20" align="center"/> **[oh-my-claudecode](https://github.com/Yeachan-Heo/oh-my-claudecode)** (OMC) — Yeachan Heo | 19 agents spécialistes (architect, debugger, code reviewer, security reviewer, …) qui répartissent le travail par rôle, plus 16 skills d'orchestration — autopilot, ralph, team. Des mots-clés magiques comme `autopilot:` déclenchent l'exécution parallèle automatique. | Sous-module `upstream/omc`, épinglé à un SHA (voir **Versions upstream groupées**) ; `install.sh` installe `oh-my-claude-sisyphus` dans la version indiquée par le `package.json` du sous-module ou, tant que npm ne la propose pas encore, la version publiée la plus récente en dessous. Il n'utilise jamais `@latest` et ne met pas à jour un plugin `oh-my-claudecode@omc` déjà installé. |
 | 2 | <img src="https://github.com/code-yeongyu.png?size=32" width="20" height="20" align="center"/> **[oh-my-openagent](https://github.com/code-yeongyu/oh-my-openagent)** (omo) — code-yeongyu | Un harnais multi-plateforme qui route par catégorie vers 8 fournisseurs (Claude, GPT, Gemini, …) et fait le pont vers Claude Code via `claude-code-agent-loader` et `claude-code-plugin-loader`. Ses 9 agents (Sisyphus, Atlas, Oracle, …) sont adaptés ici en fichiers `.md` autonomes. | Pas un sous-module : les 9 agents vivent dans `agents/omo/` ; `install.sh` exécute `npm i -g oh-my-opencode@3.17.3` pour la CLI `omo`. |
 | 3 | <img src="https://github.com/forrestchang.png?size=32" width="20" height="20" align="center"/> **[andrej-karpathy-skills](https://github.com/forrestchang/andrej-karpathy-skills)** — forrestchang | Les 4 principes de comportement pour le codage assisté par IA — Think Before Coding, Simplicity First, Surgical Changes, Goal-Driven Execution — toujours actifs. | `install.sh` récupère `CLAUDE.md` au SHA épinglé `aa4467f` via curl, en vérifie la somme de contrôle et l'ajoute à `~/.claude/CLAUDE.md`. Aucun code vendorisé. |
-| 4 | <img src="https://github.com/affaan-m.png?size=32" width="20" height="20" align="center"/> **[everything-claude-code](https://github.com/affaan-m/everything-claude-code)** (ECC) — affaan-m | 278 skills + 67 agents + 94 commandes + règles de langages en amont. my-claude installe une sélection de 61 skills (79 avec la voie `web` optionnelle) — patterns de stack, ingénierie IA et agents, outillage de codebase — plus 9 jeux de règles et des commandes comme `/tdd`, `/plan`, `/code-review`, `/build-fix`. | Sous-module `upstream/ecc`, épinglé à un SHA. |
+| 4 | <img src="https://github.com/affaan-m.png?size=32" width="20" height="20" align="center"/> **[everything-claude-code](https://github.com/affaan-m/everything-claude-code)** (ECC) — affaan-m | 278 skills + 67 agents + 94 commandes + règles de langages en amont. my-claude installe une sélection de 14 skills (32 avec la voie `web` optionnelle) — patterns de stack, ingénierie IA et agents, outillage de codebase — plus 9 jeux de règles et des commandes comme `/tdd`, `/plan`, `/code-review`, `/build-fix`. | Sous-module `upstream/ecc`, épinglé à un SHA. |
 | 5 | <img src="https://www.anthropic.com/favicon.ico" width="20" height="20" align="center"/> **[anthropic/skills](https://github.com/anthropics/skills)** — Anthropic | Le dépôt de skills d'Anthropic : analyse de PDF, manipulation Word/Excel/PowerPoint, création de serveurs MCP. | `install.sh` clone le dépôt dans `~/.claude/skills`. Volontairement exclu du manifeste. |
-| 6 | <img src="https://github.com/garrytan.png?size=32" width="20" height="20" align="center"/> **[gstack](https://github.com/garrytan/gstack)** — garrytan | Le harnais de processus sprint de Garry Tan : 24 skills plus le routeur racine `gstack` (25 au total) — QA navigateur (`/qa`), revue de code sur la dérive de périmètre (`/review`) et tout le flux Plan→Review→QA→Ship (voie Boss P0). Fournit un daemon navigateur Playwright compilé pour des tests en navigateur réel. | Sous-module `upstream/gstack`, épinglé à un SHA ; `install.sh` construit l'environnement d'exécution du navigateur dans `~/.gstack/runtime` à partir du même SHA et n'active jamais la mise à jour automatique de gstack. |
+| 6 | <img src="https://github.com/garrytan.png?size=32" width="20" height="20" align="center"/> **[gstack](https://github.com/garrytan/gstack)** — garrytan | Le harnais de processus sprint de Garry Tan : 15 skills plus le routeur racine `gstack` (16 au total) — QA navigateur (`/qa`), revue de code sur la dérive de périmètre (`/review`) et tout le flux Plan→Review→QA→Ship (voie Boss P0). Fournit un daemon navigateur Playwright compilé pour des tests en navigateur réel. | Sous-module `upstream/gstack`, épinglé à un SHA ; `install.sh` construit l'environnement d'exécution du navigateur dans `~/.gstack/runtime` à partir du même SHA et n'active jamais la mise à jour automatique de gstack. |
 | 7 | <img src="https://github.com/obra.png?size=32" width="20" height="20" align="center"/> **[superpowers](https://github.com/obra/superpowers)** — Jesse Vincent | La bibliothèque de processus de développement de Jesse Vincent : 14 de ses 15 skills — brainstorming, débogage systématique, TDD, rédaction et exécution de plans, étiquette de revue de code. `dispatching-parallel-agents` est exclu car Boss et les Agent Teams couvrent déjà ce chemin. | Sous-module `upstream/superpowers`, épinglé à un SHA. |
 | 8 | <img src="https://github.com/getagentseal.png?size=32" width="20" height="20" align="center"/> **[codeburn](https://github.com/getagentseal/codeburn)** — getagentseal | Suivi local des tokens et des coûts à partir des fichiers de session que Claude Code et Codex écrivent déjà — pas de proxy, pas de clé API, rien ne quitte la machine. Les hooks de garde d'utilisation s'installent par défaut (`--no-codeburn-guard` pour ne pas les installer), avec le plafond de coût strict désactivé : ce plafond est estimé à partir de la transcription aux tarifs API publics, donc sur un forfait par abonnement, une session normale atteint le seuil par défaut de 15 $ en quelques minutes et tout appel d'outil ultérieur serait alors refusé. Modifiez `hardUSD` dans `~/.config/codeburn/guard.json` pour définir votre propre plafond. | `npm i -g codeburn@0.9.25` ; `install.sh` démarre ou réutilise aussi un tableau de bord partagé entre harnais — voir **Où voir les résultats**. MIT. |
 | 9 | <img src="https://github.com/oraios.png?size=32" width="20" height="20" align="center"/> **[serena](https://github.com/oraios/serena)** — oraios | Le graphe de symboles d'un serveur de langage via MCP : `find_symbol`, `get_symbols_overview`, `find_referencing_symbols`, `replace_symbol_body`, `insert_after_symbol` — les tokens dépensés varient avec le symbole, pas avec le fichier. | `uv tool install -p 3.13 serena-agent==1.7.0`, enregistré comme serveur MCP stdio au périmètre utilisateur (`serena start-mcp-server --context claude-code --project-from-cwd`). Le paquet distribué est dans son ensemble sous GPL-3.0-or-later (le classifieur MIT de PyPI est inexact) ; il est utilisé comme serveur externe, jamais vendorisé. |
 | 10 | <img src="https://github.com/headroomlabs-ai.png?size=32" width="20" height="20" align="center"/> **[headroom](https://github.com/headroomlabs-ai/headroom)** — Headroom Labs | Compression des sorties d'outils : `headroom mcp serve` expose `headroom_compress`, `headroom_retrieve` et `headroom_stats`, pour qu'un résultat d'outil surdimensionné n'atterrisse jamais entier dans la transcription. | `uv tool install --python 3.13 "headroom-ai[all]==0.40.0"`, enregistré comme serveur MCP stdio `headroom` ; `install.sh` démarre ou réutilise aussi le profil persistant sans mutation `agent-harness-shared`. Apache-2.0. |
 | 11 | <img src="https://github.com/tt-a1i.png?size=32" width="20" height="20" align="center"/> **[archify](https://github.com/tt-a1i/archify)** — tt-a1i | Un skill d'agent qui dessine des diagrammes d'architecture, de workflow, de séquence, de flux de données et de cycle de vie en HTML autonome — SVG inline, bascule de thème clair/sombre, menu d'export PNG/JPEG/WebP/SVG, aucune dépendance à l'exécution dans le fichier généré. Il accepte aussi du Mermaid collé comme dialecte d'entrée. | Sous-module `upstream/archify`, épinglé au tag `v3.3.4` ; `install.sh` copie le répertoire de skill `archify/` en amont vers `~/.claude/skills/archify`, donc aucun `npx skills add` ne s'exécute à l'installation. |
-| 12 | <img src="https://github.com/msitarzewski.png?size=32" width="20" height="20" align="center"/> **[agency-agents](https://github.com/msitarzewski/agency-agents)** — msitarzewski | 3 agents d'ingénierie sans équivalent ailleurs dans la stack : AI Engineer, DevOps Automator, Multi-Agent Systems Architect. | Sous-module supprimé le 2026-07-27 ; les 3 agents ont été capturés ce jour-là dans `agents/vendored/`, chaque fichier portant son attribution d'origine. MIT. |
-| 13 | <img src="https://github.com/ast-grep.png?size=32" width="20" height="20" align="center"/> **[ast-grep](https://github.com/ast-grep/ast-grep)** — ast-grep | Recherche et réécriture de code structurelles, conscientes de l'AST, pour que les agents ciblent des formes de code plutôt que des regex. | `npm i -g @ast-grep/cli@0.45.3`. MIT. |
-| 14 | <img src="https://github.com/upstash.png?size=32" width="20" height="20" align="center"/> **[context7](https://github.com/upstash/context7)** — Upstash | Documentation de bibliothèques à jour et fidèle à la version, pour qu'un agent lise l'API réelle au lieu de la deviner. | Serveur MCP hébergé sur `https://mcp.context7.com/mcp`, enregistré par `install.sh`. |
-| 15 | <img src="https://github.com/exa-labs.png?size=32" width="20" height="20" align="center"/> **[exa](https://github.com/exa-labs/exa-mcp-server)** — Exa Labs | Recherche web neuronale (sémantique) pour les recherches que la recherche par mots-clés manque. | Serveur MCP hébergé sur `https://mcp.exa.ai/mcp`, enregistré par `install.sh`. |
-| 16 | <img src="https://github.com/grep-app.png?size=32" width="20" height="20" align="center"/> **[grep.app](https://github.com/grep-app)** — grep.app | Recherche de code dans les dépôts GitHub publics, pour voir comment un motif est utilisé en conditions réelles. | Serveur MCP hébergé sur `https://mcp.grep.app`, enregistré par `install.sh`. |
+| 12 | <img src="https://github.com/ast-grep.png?size=32" width="20" height="20" align="center"/> **[ast-grep](https://github.com/ast-grep/ast-grep)** — ast-grep | Recherche et réécriture de code structurelles, conscientes de l'AST, pour que les agents ciblent des formes de code plutôt que des regex. | `npm i -g @ast-grep/cli@0.45.3`. MIT. |
+| 13 | <img src="https://github.com/upstash.png?size=32" width="20" height="20" align="center"/> **[context7](https://github.com/upstash/context7)** — Upstash | Documentation de bibliothèques à jour et fidèle à la version, pour qu'un agent lise l'API réelle au lieu de la deviner. | Serveur MCP hébergé sur `https://mcp.context7.com/mcp`, enregistré par `install.sh`. |
+| 14 | <img src="https://github.com/exa-labs.png?size=32" width="20" height="20" align="center"/> **[exa](https://github.com/exa-labs/exa-mcp-server)** — Exa Labs | Recherche web neuronale (sémantique) pour les recherches que la recherche par mots-clés manque. | Serveur MCP hébergé sur `https://mcp.exa.ai/mcp`, enregistré par `install.sh`. |
+| 15 | <img src="https://github.com/grep-app.png?size=32" width="20" height="20" align="center"/> **[grep.app](https://github.com/grep-app)** — grep.app | Recherche de code dans les dépôts GitHub publics, pour voir comment un motif est utilisé en conditions réelles. | Serveur MCP hébergé sur `https://mcp.grep.app`, enregistré par `install.sh`. |
 
 
 ---
@@ -186,8 +185,8 @@ Des workflows multi-agents déterministes. `install.sh` les copie dans `~/.claud
 
 | Catégorie | Nombre | Source |
 |----------|------:|--------|
-| **Agents** (toujours chargés) | 33 | Core 2 + OMO 9 + OMC 19 + Vendored 3 |
-| **Skills** | 106 | ECC 61 · gstack 25 · Superpowers 14 · Core 5 · Archify 1 |
+| **Agents** (toujours chargés) | 30 | Core 2 + OMO 9 + OMC 19 |
+| **Skills** | 50 | ECC 14 · gstack 16 · Superpowers 14 · Core 5 · Archify 1 |
 | **Règles** | 48 fichiers / 9 jeux | ECC 46 (common + 8 répertoires de langages) + Core 2 |
 | **Serveurs MCP** | 3 | Context7, Exa, grep.app |
 | **Hooks** | 13 fichiers / 7 événements | Garde de délégation, télémétrie, vérification, vault |
@@ -199,7 +198,7 @@ Des workflows multi-agents déterministes. `install.sh` les copie dans `~/.claud
 Chaque agent, skill et règle ci-dessus figure dans la liste d'autorisation de [`scripts/skill-allowlists.sh`](../../scripts/skill-allowlists.sh) et est suivi par le manifeste d'installation. Les skills documentaires officiels d'Anthropic (pdf, docx, etc.) sont clonés séparément depuis github.com/anthropics/skills dans `~/.claude/skills` et volontairement exclus du manifeste.
 
 <details>
-<summary><strong>Agents spécialistes — 33 répartis sur 4 niveaux</strong></summary>
+<summary><strong>Agents spécialistes — 30 répartis sur 3 niveaux</strong></summary>
 
 Les modèles utilisés par agent sont listés dans le tableau de routage par modèle ci-dessus ; la provenance de chaque source figure dans [Outils open source utilisés](#open-source-tools-used).
 
@@ -235,21 +234,18 @@ Les modèles utilisés par agent sont listés dans le tableau de routage par mod
 | tracer | omc | Traçage et analyse d'exécution | oh-my-claudecode |
 | verifier | omc | Vérification finale | oh-my-claudecode |
 | writer | omc | Contenu et documentation | oh-my-claudecode |
-| AI Engineer | vendored | Ingénierie IA/ML, intégration de modèles, pipelines de données | agency-agents (vendorisé) |
-| DevOps Automator | vendored | Automatisation d'infrastructure, CI/CD, opérations cloud | agency-agents (vendorisé) |
-| Multi-Agent Systems Architect | vendored | Topologie d'agents, gestion du contexte, reprise sur incident | agency-agents (vendorisé) |
 
 </details>
 
 <details>
-<summary><strong>Skills — 107 issus de 5 sources</strong></summary>
+<summary><strong>Skills — 50 issus de 5 sources</strong></summary>
 
 Chaque source est pilotée par la liste d'autorisation de [`scripts/skill-allowlists.sh`](../../scripts/skill-allowlists.sh) : ce qui n'y figure pas n'est jamais installé.
 
 | Source | Nombre | Skills clés |
 |--------|------:|------------|
-| [everything-claude-code](https://github.com/affaan-m/everything-claude-code) | 61 | coding-standards, fastapi-patterns, agent-architecture-audit, springboot-patterns, kubernetes-patterns |
-| [gstack](https://github.com/garrytan/gstack) | 25 | /qa, /review, /gstack-ship, /office-hours |
+| [everything-claude-code](https://github.com/affaan-m/everything-claude-code) | 14 | coding-standards, api-design, security-scan, hexagonal-architecture, documentation-lookup |
+| [gstack](https://github.com/garrytan/gstack) | 16 | /qa, /review, /gstack-ship, /land-and-deploy |
 | [oh-my-claudecode](https://github.com/Yeachan-Heo/oh-my-claudecode) | 13 (plugin) | autopilot, ralph, team, execute, ralplan, verify |
 | [superpowers](https://github.com/obra/superpowers) | 14 | brainstorming, systematic-debugging, test-driven-development, writing-plans |
 | [my-claude Core](https://github.com/sehoon787/my-claude) | 5 | academic-english-polish, boss-advanced, boss-briefing, briefing-vault, gstack-sprint |
@@ -374,9 +370,9 @@ Fonctionnalités construites spécifiquement pour ce projet, au-delà de ce que 
 |---------|-------------|
 | **Boss Méta-Orchestrateur** | Découverte dynamique des capacités → classification d'intention → routage à 5 priorités → délégation → vérification |
 | **Sprint 3 phases** | Conception (interactive) → Exécution (autonome via ralph) → Révision (interactive vs le plan) |
-| **Priorité par niveau d'agent** | core > omo > omc > déduplication vendored. L'agent le plus spécialisé l'emporte. |
-| **Répartition des voies** | Orchestration → OMC, processus de dev → superpowers, livraison/QA/déploiement/sécurité → gstack (Boss P0), connaissance langages et stack → ECC, IA et domaine → agents vendorisés |
-| **Listes d'autorisation curées** | `scripts/skill-allowlists.sh` fait autorité — sur des milliers d'entrées upstream, 107 skills et 9 jeux de règles survivent ; rien de non listé n'atteint le contexte de session |
+| **Priorité par niveau d'agent** | core > omo > omc. L'agent le plus spécialisé l'emporte. |
+| **Répartition des voies** | Orchestration → OMC, processus de dev → superpowers, livraison/QA/déploiement/sécurité → gstack (Boss P0), connaissance langages et stack → ECC |
+| **Listes d'autorisation curées** | `scripts/skill-allowlists.sh` fait autorité — sur des milliers d'entrées upstream, 50 skills et 9 jeux de règles survivent ; rien de non listé n'atteint le contexte de session |
 | **Briefing Vault** | Répertoire `.briefing/` compatible Obsidian avec sessions, décisions, apprentissages, références |
 | **Télémétrie des agents** | Le hook PostToolUse enregistre l'utilisation des agents dans `agent-usage.jsonl` |
 | **Smart Packs** | La détection du type de projet recommande les packs d'agents pertinents au démarrage de session |

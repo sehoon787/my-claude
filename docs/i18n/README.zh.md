@@ -9,8 +9,8 @@
 # my-claude
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
-![Agents](https://img.shields.io/badge/agents-33-blue)
-![Skills](https://img.shields.io/badge/skills-106-purple)
+![Agents](https://img.shields.io/badge/agents-30-blue)
+![Skills](https://img.shields.io/badge/skills-50-purple)
 ![Rules](https://img.shields.io/badge/rules-48-orange)
 ![MCP Servers](https://img.shields.io/badge/MCP-3-green)
 ![Hooks](https://img.shields.io/badge/hooks-13-red)
@@ -18,7 +18,7 @@
 ![Workflows](https://img.shields.io/badge/workflows-2-blueviolet)
 
 **Claude Code 的一体化 Agent 框架。**
-**一个插件，33 个精选 Agent 随时待命。**
+**一个插件，30 个精选 Agent 随时待命。**
 
 Boss 在运行时自动发现所有 Agent、Skill 和 MCP 工具，<br>
 并将任务路由到最合适的专家。无需配置文件，无需样板代码。
@@ -79,19 +79,18 @@ curl -s https://raw.githubusercontent.com/sehoon787/my-claude/main/AI-INSTALL.md
 | 1 | <img src="https://github.com/Yeachan-Heo.png?size=32" width="20" height="20" align="center"/> **[oh-my-claudecode](https://github.com/Yeachan-Heo/oh-my-claudecode)** (OMC) — Yeachan Heo | 19 个按角色分工的专家 Agent（architect、debugger、code reviewer、security reviewer 等），以及 autopilot、ralph、team 等 16 个编排 Skills。`autopilot:` 这类魔法关键词会触发自动并行执行。 | 子模块 `upstream/omc`，固定 SHA（见「捆绑的上游版本」）；`install.sh` 安装子模块 `package.json` 中指定版本的 `oh-my-claude-sisyphus`；npm 尚未发布该版本时，改装低于它的最新已发布版本。从不使用 `@latest`，也不会更新已安装的 `oh-my-claudecode@omc` 插件。 |
 | 2 | <img src="https://github.com/code-yeongyu.png?size=32" width="20" height="20" align="center"/> **[oh-my-openagent](https://github.com/code-yeongyu/oh-my-openagent)** (omo) — code-yeongyu | 一套多平台 harness，按类别在 8 个提供方（Claude、GPT、Gemini 等）之间路由，并通过 `claude-code-agent-loader` 与 `claude-code-plugin-loader` 桥接到 Claude Code。其 9 个 Agent（Sisyphus、Atlas、Oracle 等）在此改写为独立的 `.md` 文件。 | 不是子模块：9 个 Agent 位于 `agents/omo/`；`install.sh` 执行 `npm i -g oh-my-opencode@3.17.3` 安装 `omo` CLI。 |
 | 3 | <img src="https://github.com/forrestchang.png?size=32" width="20" height="20" align="center"/> **[andrej-karpathy-skills](https://github.com/forrestchang/andrej-karpathy-skills)** — forrestchang | 4 条 AI 编码行为准则 —— Think Before Coding、Simplicity First、Surgical Changes、Goal-Driven Execution —— 始终生效。 | `install.sh` 以 curl 拉取固定 SHA `aa4467f` 的 `CLAUDE.md`，校验其校验和后追加到 `~/.claude/CLAUDE.md`。不收录任何代码。 |
-| 4 | <img src="https://github.com/affaan-m.png?size=32" width="20" height="20" align="center"/> **[everything-claude-code](https://github.com/affaan-m/everything-claude-code)** (ECC) — affaan-m | 上游共 278 个 Skills + 67 个 Agent + 94 条命令 + 语言规则。my-claude 精选安装 61 个 Skills（加上可选的 `web` 通道为 79 个）—— 技术栈模式、AI/Agent 工程、代码库工具 —— 外加 9 个规则集，以及 `/tdd`、`/plan`、`/code-review`、`/build-fix` 等斜杠命令。 | 子模块 `upstream/ecc`，固定 SHA。 |
+| 4 | <img src="https://github.com/affaan-m.png?size=32" width="20" height="20" align="center"/> **[everything-claude-code](https://github.com/affaan-m/everything-claude-code)** (ECC) — affaan-m | 上游共 278 个 Skills + 67 个 Agent + 94 条命令 + 语言规则。my-claude 精选安装 14 个 Skills（加上可选的 `web` 通道为 32 个）—— 技术栈模式、AI/Agent 工程、代码库工具 —— 外加 9 个规则集，以及 `/tdd`、`/plan`、`/code-review`、`/build-fix` 等斜杠命令。 | 子模块 `upstream/ecc`，固定 SHA。 |
 | 5 | <img src="https://www.anthropic.com/favicon.ico" width="20" height="20" align="center"/> **[anthropic/skills](https://github.com/anthropics/skills)** — Anthropic | Anthropic 官方 Skills 仓库：PDF 解析，Word/Excel/PowerPoint 处理，MCP 服务器创建。 | 由 `install.sh` 将该仓库克隆到 `~/.claude/skills`。有意不纳入清单跟踪。 |
-| 6 | <img src="https://github.com/garrytan.png?size=32" width="20" height="20" align="center"/> **[gstack](https://github.com/garrytan/gstack)** — garrytan | Garry Tan 的冲刺流程 harness：25 个 Skills 加上 `gstack` 根路由器（共 25 个）—— 浏览器 QA（`/qa`）、范围漂移代码审查（`/review`），以及完整的 Plan→Review→QA→Ship 流程（Boss P0 通道）。随附编译好的 Playwright 浏览器守护进程用于真实浏览器测试。 | 子模块 `upstream/gstack`，固定 SHA；`install.sh` 基于同一 SHA 在 `~/.gstack/runtime` 构建浏览器运行时，且从不开启 gstack 自动升级。 |
+| 6 | <img src="https://github.com/garrytan.png?size=32" width="20" height="20" align="center"/> **[gstack](https://github.com/garrytan/gstack)** — garrytan | Garry Tan 的冲刺流程 harness：15 个 Skills 加上 `gstack` 根路由器（共 16 个）—— 浏览器 QA（`/qa`）、范围漂移代码审查（`/review`），以及完整的 Plan→Review→QA→Ship 流程（Boss P0 通道）。随附编译好的 Playwright 浏览器守护进程用于真实浏览器测试。 | 子模块 `upstream/gstack`，固定 SHA；`install.sh` 基于同一 SHA 在 `~/.gstack/runtime` 构建浏览器运行时，且从不开启 gstack 自动升级。 |
 | 7 | <img src="https://github.com/obra.png?size=32" width="20" height="20" align="center"/> **[superpowers](https://github.com/obra/superpowers)** — Jesse Vincent | Jesse Vincent 的开发流程库：15 个 Skills 中的 14 个 —— 头脑风暴、系统化调试、TDD、计划编写与执行、代码审查礼仪。`dispatching-parallel-agents` 被排除，因为 Boss 与 Agent Teams 已覆盖该路径。 | 子模块 `upstream/superpowers`，固定 SHA。 |
 | 8 | <img src="https://github.com/getagentseal.png?size=32" width="20" height="20" align="center"/> **[codeburn](https://github.com/getagentseal/codeburn)** — getagentseal | 基于 Claude Code 与 Codex 本就写入的会话文件做本地优先的 token 与成本追踪 —— 无代理、无 API key，数据不离开本机。用量守卫 hooks 默认安装（`--no-codeburn-guard` 可跳过），且硬上限默认禁用：该值是根据会话记录按 API 标价估算的，在订阅制套餐下正常会话几分钟内就会达到默认的 $15，之后每次工具调用都会被拒绝。要设置自己的上限，请编辑 `~/.config/codeburn/guard.json` 中的 `hardUSD`。 | `npm i -g codeburn@0.9.25`；`install.sh` 还会启动或复用一个跨 harness 共享的仪表盘 —— 见「在哪里查看结果」。MIT。 |
 | 9 | <img src="https://github.com/oraios.png?size=32" width="20" height="20" align="center"/> **[serena](https://github.com/oraios/serena)** — oraios | 通过 MCP 使用语言服务器的符号图：`find_symbol`、`get_symbols_overview`、`find_referencing_symbols`、`replace_symbol_body`、`insert_after_symbol` —— 消耗的 token 随符号大小而非文件大小增长。 | `uv tool install -p 3.13 serena-agent==1.7.0`，注册为用户级 stdio MCP 服务器（`serena start-mcp-server --context claude-code --project-from-cwd`）。分发包整体遵循 GPL-3.0-or-later（PyPI 的 MIT classifier 并不准确）；作为外部服务器使用，从不收录进本仓库。 |
 | 10 | <img src="https://github.com/headroomlabs-ai.png?size=32" width="20" height="20" align="center"/> **[headroom](https://github.com/headroomlabs-ai/headroom)** — Headroom Labs | 工具输出压缩：`headroom mcp serve` 暴露 `headroom_compress`、`headroom_retrieve`、`headroom_stats`，让超大的工具结果不会整段进入对话记录。 | `uv tool install --python 3.13 "headroom-ai[all]==0.40.0"`，注册为 `headroom` stdio MCP 服务器；`install.sh` 还会启动或复用无副作用的持久配置 `agent-harness-shared`。Apache-2.0。 |
 | 11 | <img src="https://github.com/tt-a1i.png?size=32" width="20" height="20" align="center"/> **[archify](https://github.com/tt-a1i/archify)** — tt-a1i | 一个把架构、工作流、时序、数据流与生命周期图绘制为自包含 HTML 的 Agent skill —— 内联 SVG、明暗主题切换、PNG/JPEG/WebP/SVG 导出菜单，生成文件没有运行时依赖。它也接受粘贴的 Mermaid 作为输入方言。 | 子模块 `upstream/archify`，固定在标签 `v3.3.4`；`install.sh` 把上游的 `archify/` skill 目录复制到 `~/.claude/skills/archify`，因此安装时不会运行 `npx skills add`。 |
-| 12 | <img src="https://github.com/msitarzewski.png?size=32" width="20" height="20" align="center"/> **[agency-agents](https://github.com/msitarzewski/agency-agents)** — msitarzewski | 栈内没有替代者的 3 个工程 Agent：AI Engineer、DevOps Automator、Multi-Agent Systems Architect。 | 子模块已于 2026-07-27 移除；当天把这 3 个 Agent 快照到 `agents/vendored/`，每个文件都保留上游署名。MIT。 |
-| 13 | <img src="https://github.com/ast-grep.png?size=32" width="20" height="20" align="center"/> **[ast-grep](https://github.com/ast-grep/ast-grep)** — ast-grep | 理解语法树的结构化代码搜索与改写，让 Agent 匹配代码形状而非正则。 | `npm i -g @ast-grep/cli@0.45.3`。MIT。 |
-| 14 | <img src="https://github.com/upstash.png?size=32" width="20" height="20" align="center"/> **[context7](https://github.com/upstash/context7)** — Upstash | 与版本对应的最新库文档，让 Agent 读真实 API 而不是凭记忆。 | 托管 MCP 服务器 `https://mcp.context7.com/mcp`，由 `install.sh` 注册。 |
-| 15 | <img src="https://github.com/exa-labs.png?size=32" width="20" height="20" align="center"/> **[exa](https://github.com/exa-labs/exa-mcp-server)** — Exa Labs | 神经（语义）网页搜索，覆盖关键词检索会遗漏的资料。 | 托管 MCP 服务器 `https://mcp.exa.ai/mcp`，由 `install.sh` 注册。 |
-| 16 | <img src="https://github.com/grep-app.png?size=32" width="20" height="20" align="center"/> **[grep.app](https://github.com/grep-app)** — grep.app | 跨公开 GitHub 仓库的代码搜索，用于查看某个写法在真实项目中的用法。 | 托管 MCP 服务器 `https://mcp.grep.app`，由 `install.sh` 注册。 |
+| 12 | <img src="https://github.com/ast-grep.png?size=32" width="20" height="20" align="center"/> **[ast-grep](https://github.com/ast-grep/ast-grep)** — ast-grep | 理解语法树的结构化代码搜索与改写，让 Agent 匹配代码形状而非正则。 | `npm i -g @ast-grep/cli@0.45.3`。MIT。 |
+| 13 | <img src="https://github.com/upstash.png?size=32" width="20" height="20" align="center"/> **[context7](https://github.com/upstash/context7)** — Upstash | 与版本对应的最新库文档，让 Agent 读真实 API 而不是凭记忆。 | 托管 MCP 服务器 `https://mcp.context7.com/mcp`，由 `install.sh` 注册。 |
+| 14 | <img src="https://github.com/exa-labs.png?size=32" width="20" height="20" align="center"/> **[exa](https://github.com/exa-labs/exa-mcp-server)** — Exa Labs | 神经（语义）网页搜索，覆盖关键词检索会遗漏的资料。 | 托管 MCP 服务器 `https://mcp.exa.ai/mcp`，由 `install.sh` 注册。 |
+| 15 | <img src="https://github.com/grep-app.png?size=32" width="20" height="20" align="center"/> **[grep.app](https://github.com/grep-app)** — grep.app | 跨公开 GitHub 仓库的代码搜索，用于查看某个写法在真实项目中的用法。 | 托管 MCP 服务器 `https://mcp.grep.app`，由 `install.sh` 注册。 |
 
 
 ---
@@ -186,8 +185,8 @@ Boss 会以一份无需打开 diff 即可浏览的结构化最终报告来结束
 
 | 类别 | 数量 | 来源 |
 |----------|------:|--------|
-| **Agent**（始终加载） | 33 | Core 2 + OMO 9 + OMC 19 + Vendored 3 |
-| **Skills** | 106 | ECC 61 · gstack 25 · Superpowers 14 · Core 5 · Archify 1 |
+| **Agent**（始终加载） | 30 | Core 2 + OMO 9 + OMC 19 |
+| **Skills** | 50 | ECC 14 · gstack 16 · Superpowers 14 · Core 5 · Archify 1 |
 | **规则** | 48 个文件 / 9 个规则集 | ECC 46（common + 8 个语言目录）+ Core 2 |
 | **MCP 服务器** | 3 | Context7、Exa、grep.app |
 | **Hooks** | 13 个文件 / 7 个事件 | 委派守卫、遥测、验证、知识库 |
@@ -199,7 +198,7 @@ Boss 会以一份无需打开 diff 即可浏览的结构化最终报告来结束
 以上 Agent、Skills、规则全部登记在 [`scripts/skill-allowlists.sh`](../../scripts/skill-allowlists.sh) 的白名单中，并由安装清单跟踪。Anthropic 官方文档 Skills（pdf、docx 等）从 github.com/anthropics/skills 单独克隆到 `~/.claude/skills`，有意不纳入清单跟踪。
 
 <details>
-<summary><strong>专家 Agent — 4 个层级共 33 个</strong></summary>
+<summary><strong>专家 Agent — 3 个层级共 30 个</strong></summary>
 
 各 Agent 使用的模型见上方「模型路由」表；各来源的出处见 [使用的开源工具](#open-source-tools-used)。
 
@@ -235,21 +234,18 @@ Boss 会以一份无需打开 diff 即可浏览的结构化最终报告来结束
 | tracer | omc | 执行追踪与分析 | oh-my-claudecode |
 | verifier | omc | 最终验证 | oh-my-claudecode |
 | writer | omc | 内容与文档 | oh-my-claudecode |
-| AI Engineer | vendored | AI/ML 工程、模型集成、数据管道 | agency-agents（vendored） |
-| DevOps Automator | vendored | 基础设施自动化、CI/CD、云运维 | agency-agents（vendored） |
-| Multi-Agent Systems Architect | vendored | Agent 拓扑、上下文管理、故障恢复 | agency-agents（vendored） |
 
 </details>
 
 <details>
-<summary><strong>Skills — 107 个，来自 5 个来源</strong></summary>
+<summary><strong>Skills — 50 个，来自 5 个来源</strong></summary>
 
 每个来源都由 [`scripts/skill-allowlists.sh`](../../scripts/skill-allowlists.sh) 白名单管理，未列入的 Skills 一律不安装。
 
 | 来源 | 数量 | 核心 Skills |
 |--------|------:|------------|
-| [everything-claude-code](https://github.com/affaan-m/everything-claude-code) | 61 | coding-standards、fastapi-patterns、agent-architecture-audit、springboot-patterns、kubernetes-patterns |
-| [gstack](https://github.com/garrytan/gstack) | 25 | /qa、/review、/gstack-ship、/office-hours |
+| [everything-claude-code](https://github.com/affaan-m/everything-claude-code) | 14 | coding-standards、api-design、security-scan、hexagonal-architecture、documentation-lookup |
+| [gstack](https://github.com/garrytan/gstack) | 16 | /qa、/review、/gstack-ship、/land-and-deploy |
 | [oh-my-claudecode](https://github.com/Yeachan-Heo/oh-my-claudecode) | 13（插件） | autopilot、ralph、team、execute、ralplan、verify |
 | [superpowers](https://github.com/obra/superpowers) | 14 | brainstorming、systematic-debugging、test-driven-development、writing-plans |
 | [my-claude Core](https://github.com/sehoon787/my-claude) | 5 | academic-english-polish、boss-advanced、boss-briefing、briefing-vault、gstack-sprint |
@@ -375,9 +371,9 @@ my-claude 捆绑的工具会把结果写到不同位置 —— 下表列出各�
 |---------|-------------|
 | **Boss 元编排器** | 动态能力发现 → 意图分类 → 5 级优先路由 → 委派 → 验证 |
 | **三阶段冲刺** | 设计（交互式）→ 执行（通过 ralph 自主进行）→ 审查（交互式对比计划） |
-| **Agent 层级优先级** | core > omo > omc > vendored 去重。最专业的 Agent 优先。 |
-| **通道归属** | 编排 → OMC，开发流程 → superpowers，发布/QA/部署/安全 → gstack（Boss P0），语言与技术栈知识 → ECC，AI 与领域 → vendored Agent |
-| **精选白名单** | `scripts/skill-allowlists.sh` 是唯一事实来源——上游数千项中只留下 107 个 Skills 和 9 个规则集，未列入的绝不进入会话上下文 |
+| **Agent 层级优先级** | core > omo > omc 去重。最专业的 Agent 优先。 |
+| **通道归属** | 编排 → OMC，开发流程 → superpowers，发布/QA/部署/安全 → gstack（Boss P0），语言与技术栈知识 → ECC |
+| **精选白名单** | `scripts/skill-allowlists.sh` 是唯一事实来源——上游数千项中只留下 50 个 Skills 和 9 个规则集，未列入的绝不进入会话上下文 |
 | **Briefing Vault** | 兼容 Obsidian 的 `.briefing/` 目录，含会话、决策、学习、参考资料 |
 | **Agent 遥测** | PostToolUse hook 将 Agent 使用情况记录到 `agent-usage.jsonl` |
 | **智能包** | 项目类型检测在会话开始时推荐相关 Agent 包 |

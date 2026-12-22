@@ -83,8 +83,9 @@ MANIFEST="$FAKE_HOME/.claude/.my-claude-manifest"
 
 echo "[2/5] seeding a legacy install: manifest-owned leftovers + one user-owned skill"
 # Manifest-owned leftovers: names an older install DID copy and this one does not
-# (an OMC plugin duplicate, a `web` lane skill, a dropped rules/common file).
-for leftover in skills/ralph skills/react-patterns; do
+# (an OMC plugin duplicate, a `web` lane skill, a gstack skill and an ECC skill
+# trimmed from the allowlists, a dropped rules/common file).
+for leftover in skills/ralph skills/react-patterns skills/autoplan skills/fastapi-patterns; do
   mkdir -p "$FAKE_HOME/.claude/$leftover"
   echo "# leftover" > "$FAKE_HOME/.claude/$leftover/SKILL.md"
   echo "$leftover/SKILL.md" >> "$MANIFEST"
@@ -96,6 +97,9 @@ echo "rules/common/testing.md" >> "$MANIFEST"
 mkdir -p "$FAKE_HOME/.claude/skills/user-custom/references"
 echo "# mine" > "$FAKE_HOME/.claude/skills/user-custom/SKILL.md"
 echo "# mine" > "$FAKE_HOME/.claude/skills/user-custom/references/notes.md"
+# A user-made skill that reuses a dropped gstack name: not in the manifest, so it stays.
+mkdir -p "$FAKE_HOME/.claude/skills/office-hours"
+echo "# mine" > "$FAKE_HOME/.claude/skills/office-hours/SKILL.md"
 # Learning-loop output (user-approved rules and skills): user-owned even if a
 # manifest listed it, so neither the cleanup nor the copy steps touch it.
 mkdir -p "$FAKE_HOME/.claude/rules/user" "$FAKE_HOME/.claude/skills/learned-investigate-then-debugger"
@@ -109,8 +113,11 @@ run_install || { echo "FAIL  second install exited non-zero"; tail -20 "$TMP/ins
 
 check "manifest-owned OMC copy removed (skills/ralph)"          "$([ "$(present skills/ralph)" = 0 ] && echo 1 || echo 0)"
 check "manifest-owned web-lane skill removed (react-patterns)"  "$([ "$(present skills/react-patterns)" = 0 ] && echo 1 || echo 0)"
+check "manifest-owned gstack skill trimmed from the allowlist removed (autoplan)" "$([ "$(present skills/autoplan)" = 0 ] && echo 1 || echo 0)"
+check "manifest-owned ECC skill trimmed from the allowlist removed (fastapi-patterns)" "$([ "$(present skills/fastapi-patterns)" = 0 ] && echo 1 || echo 0)"
 check "manifest-owned rules/common/testing.md removed"          "$([ "$(present rules/common/testing.md)" = 0 ] && echo 1 || echo 0)"
 check "user-owned skill dir survives"                           "$(present skills/user-custom/SKILL.md)"
+check "user-made skill reusing a dropped name survives (office-hours)" "$(present skills/office-hours/SKILL.md)"
 check "user-owned nested file survives"                         "$(present skills/user-custom/references/notes.md)"
 check "learned rule survives install (rules/user/learned-*)"     "$(present rules/user/learned-korean-tables.md)"
 check "learned skill survives install (skills/learned-*)"       "$(present skills/learned-investigate-then-debugger/SKILL.md)"

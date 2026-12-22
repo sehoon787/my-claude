@@ -35,8 +35,8 @@
     },
     {
       "name": "Collaborative",
-      "members": ["brainstorming", "office-hours", "deep-interview"],
-      "description_keywords": ["brainstorm", "office hours"],
+      "members": ["brainstorming", "deep-interview"],
+      "description_keywords": ["brainstorm"],
       "prompt_keywords": ["brainstorm", "let's discuss", "think through together", "bounce ideas", "idea", "브레인스토밍", "같이 고민", "아이디어", "논의해"]
     },
     {
@@ -67,9 +67,7 @@
       "members": [
         { "name": "momus", "advisor": true },
         "critic",
-        "plan-eng-review",
-        "autoplan",
-        "plan-ceo-review"
+        "plan-eng-review"
       ],
       "description_keywords": ["plan review", "critique", "executab"],
       "prompt_keywords": ["plan", "migration plan", "rollout plan", "roadmap", "review the plan", "before we execute", "before we start", "safe to execute", "safe to run", "is it executable", "계획", "플랜", "마이그레이션 계획", "로드맵", "이대로 실행", "실행해도 돼"]
@@ -100,7 +98,7 @@
     },
     {
       "name": "Design",
-      "members": ["designer", "design-consultation", "design-review", "frontend-design"],
+      "members": ["designer", "frontend-design"],
       "description_keywords": ["ui/ux", "visual", "design system", "brand"],
       "prompt_keywords": ["ui", "ux", "layout", "styling", "visual", "design system", "brand", "landing page", "디자인", "화면", "레이아웃", "브랜드"]
     },

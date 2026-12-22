@@ -164,8 +164,8 @@ This installs skills to `~/.agents/skills/` and auto-symlinks them to `~/.claude
 
 | Category | Count | Details |
 |----------|------:|---------|
-| **Agents** (always loaded) | 33 | Core (2) + OMO sub-orchestrators (9) + OMC specialists (19) + vendored engineering agents (3) |
-| **Skills** | 106 | ECC (61) + gstack (25) + Superpowers (14) + Core (5) + Archify (1). ECC's `web` lane (18) is opt-in; OMC's 13 come from the OMC plugin and are not copied |
+| **Agents** (always loaded) | 30 | Core (2) + OMO sub-orchestrators (9) + OMC specialists (19) |
+| **Skills** | 50 | ECC (14) + gstack (16) + Superpowers (14) + Core (5) + Archify (1). ECC's `web` lane (18) is opt-in; OMC's 13 come from the OMC plugin and are not copied |
 | **Rules** | 48 files / 9 sets | ECC (46) + Core (2) |
 | **Hooks** | 13 scripts / 7 events | SessionStart, PreToolUse, PostToolUse, SubagentStop, Stop, SessionEnd, UserPromptSubmit |
 | **MCP Servers** | 3 | Context7, Exa, grep.app (registered globally) |
@@ -185,8 +185,8 @@ Every rule file under `rules/common` is injected into every session, so that dir
 
 ```
 ~/.claude/
-├── agents/          ← 33 agents (always loaded by Claude Code)
-├── skills/          ← 107 skill directories
+├── agents/          ← 30 agents (always loaded by Claude Code)
+├── skills/          ← 50 skill directories
 ├── rules/           ← 48 rule files in 9 rule sets
 ├── hooks/           ← hooks.json + routing-map.json + 13 hook scripts + 7 helper modules
 ├── workflows/       ← 2 named workflows (code-review-fanout.js, upstream-audit.js)
@@ -218,26 +218,23 @@ Every rule file under `rules/common` is injected into every session, so that dir
 
 ## 5. Agents
 
-All 33 agents load on every session — there are no on-demand packs to activate.
+All 30 agents load on every session — there are no on-demand packs to activate.
 
 | Group | Count | Path | Models | Effort |
 |-------|------:|------|--------|--------|
 | Core agents (boss, academic-english-editor) | 2 | `~/.claude/agents/` | `claude-opus-5-6`, `claude-fable-5-2` | 2× `xhigh` |
 | OMO sub-orchestrators and specialists | 9 | `~/.claude/agents/` | 4× `claude-opus-5-6`, 3× `claude-fable-5-2`, 2× `claude-sonnet-5-6` | 2× `xhigh`, 5× `high`, 2× `medium` |
 | OMC specialists | 19 | `~/.claude/agents/` | opus / sonnet / haiku per agent | not set (upstream defaults) |
-| Vendored engineering agents | 3 | `~/.claude/agents/` | inherited from the caller | 1× `xhigh`, 2× `medium` |
 
 `effort` sets how much reasoning budget an agent spends, independent of its model. See [CONTRIBUTING.md](./CONTRIBUTING.md) for the field's values and the model-gating rules.
-
-The vendored three — ai-engineer, devops-automator, multi-agent-systems-architect — are MIT-licensed snapshots taken from [agency-agents](https://github.com/msitarzewski/agency-agents) on 2026-07-27, when that submodule was dropped. The rest of that repo's domain agents are no longer part of my-claude; the `--with-packs` flag and the `my-claude:agency:*` namespace no longer exist.
 
 ---
 
 ## 6. gstack Sprint Process
 
-gstack is a sprint-process harness from [garrytan/gstack](https://github.com/garrytan/gstack). my-claude installs 25 of its skills plus the `gstack` root router — 26 in total — for structured engineering workflows.
+gstack is a sprint-process harness from [garrytan/gstack](https://github.com/garrytan/gstack). my-claude installs 15 of its skills plus the `gstack` root router — 16 in total — for structured engineering workflows.
 
-Key gstack skills: `/review`, `/qa`, `/ship`, `/office-hours`, `/plan-ceo-review`, `/plan-eng-review`, `/plan-design-review`, `/plan-devex-review`, `/land-and-deploy`, `/canary`, `/benchmark`, `/retro`. gstack supersedes several ECC skills of the same name — `install.sh` removes stale copies automatically.
+Key gstack skills: `/review`, `/qa`, `/ship`, `/plan-eng-review`, `/land-and-deploy`, `/canary`, `/document-release`, `/careful`, `/guard`, `/freeze`. gstack supersedes several ECC skills of the same name — `install.sh` removes stale copies automatically.
 
 ### How Boss uses gstack
 
@@ -311,12 +308,12 @@ echo "Version:          $(cat ~/.claude/.my-claude-version 2>/dev/null || echo '
 ### Expected output
 
 ```
-Agents:           33
-Skills (total):   208 (106 + Anthropic's 19 document/design skills + OMC's 84, less the gstack router)
-Skills (my-claude): 106
+Agents:           30
+Skills (total):   152 (50 + Anthropic's 19 document/design skills + OMC's 84, less the gstack router)
+Skills (my-claude): 50
 Rules:            48
 Anthropic skills: 2 key skills (pdf, docx)
-Manifest:         608 entries
+Manifest:         527 entries
 Duplicates:       0 (should be 0)
 gstack:           OK
 omc:              OK
@@ -327,7 +324,7 @@ LSP (python):     OK
 Version:          <latest release tag>
 ```
 
-Note: the 84 OMC skills in `Skills (total)` are written by `omc setup`, which `install.sh` runs on a clean machine, so they count there but not in `Skills (my-claude)`. If the OMC plugin is already installed, `install.sh` skips copying the 19 OMC agent files ("Plugin detected — skipping agent file copy"), so `Agents` reads 14 and `Manifest` 589 (608 − 19); the plugin serves the OMC skills instead (a machine with the plugin showed only 2 OMC-named directories under `~/.claude/skills`), so `Skills (total)` reads lower. Any personal skills or rules already in `~/.claude` raise the totals above. All of these are expected. `Skills (total)` does not count the gstack router: `~/.claude/skills/gstack` is a link to the gstack runtime, which `find` does not follow.
+Note: the 84 OMC skills in `Skills (total)` are written by `omc setup`, which `install.sh` runs on a clean machine, so they count there but not in `Skills (my-claude)`. If the OMC plugin is already installed, `install.sh` skips copying the 19 OMC agent files ("Plugin detected — skipping agent file copy"), so `Agents` reads 11 and `Manifest` 508 (527 − 19); the plugin serves the OMC skills instead (a machine with the plugin showed only 2 OMC-named directories under `~/.claude/skills`), so `Skills (total)` reads lower. Any personal skills or rules already in `~/.claude` raise the totals above. All of these are expected. `Skills (total)` does not count the gstack router: `~/.claude/skills/gstack` is a link to the gstack runtime, which `find` does not follow.
 
 Non-zero duplicates: re-run `install.sh` (deduplicates automatically). gstack MISSING: install `bun` and re-run `install.sh`. LSP MISSING: install the binary yourself (`npm i -g typescript-language-server typescript` or `npm i -g pyright`) — the rest of the stack is unaffected.
 

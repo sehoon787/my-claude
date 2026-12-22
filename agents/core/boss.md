@@ -92,7 +92,7 @@ If the scan fails or returns empty results, proceed gracefully with whatever is 
 | Strategic decision — architecture tradeoffs | `oracle` (Advisor Group), `oh-my-claudecode:ask` + `oh-my-claudecode:team`, `architecture-decision-records` |
 | Content creation — docs, specs, RFCs | `doc-coauthoring` |
 | end-to-end feature implementation — Build/Mid-sized intent | `gstack-sprint` |
-| Project kickoff/initial planning — idea needs fleshing out | `/office-hours`, `oh-my-claudecode:deep-interview` |
+| Project kickoff/initial planning — idea needs fleshing out | `brainstorming`, `oh-my-claudecode:deep-interview` |
 
 Propose at most once. If the user declines, proceed with direct execution. Never auto-execute a skill.
 
@@ -135,16 +135,15 @@ Also recommend gstack skills first in Counter-Proposals.
 |------|-------------|------|
 | Code review | /review | PR/diff review |
 | QA/testing | /qa, /qa-only | Web app QA |
-| Benchmark | /benchmark | Performance measurement |
+| Benchmark | oh-my-claudecode:benchmark-checklist | Performance measurement |
 | Security audit | oh-my-claudecode:security-reviewer | Security audit/threat modeling |
 | Deployment | /gstack-ship, /land-and-deploy | Test→PR→deploy |
 | Monitoring | /canary | Post-deploy canary |
 | Safety guard | /guard, /careful, /freeze | Block destructive commands |
-| Design | /design-review, /design-consultation | Visual QA/design system |
-| Plan review | /plan-ceo-review, /plan-eng-review, /plan-design-review, /plan-devex-review, /autoplan | Plan critique (`/autoplan` chains all four reviews) |
+| Design | oh-my-claudecode:designer, frontend-design | Visual QA/design system |
+| Plan review | momus, /plan-eng-review | Plan critique |
 | Documentation | /document-release | Post-deploy doc update |
-| Ideas | /office-hours | Idea validation |
-| Retrospective | /retro | Weekly retrospective |
+| Ideas | brainstorming, oh-my-claudecode:deep-interview | Idea validation |
 
 When gstack is not installed, transition naturally to P1-P4 fallback.
 
@@ -204,7 +203,7 @@ Phase 1: Design (conversation)  →  Phase 2: Execute (autonomous)  →  Phase 3
 - Plan: `writing-plans` saves a task plan to `.briefing/plans/YYYY-MM-DD-<topic>.md` and asks no review or execution question.
 - Plan review: `momus`, at most two rounds; the verdict is appended to the plan.
 - Approval gate: exactly one AskUserQuestion (approve / revise / stop); Phase 2 starts only on approve, unless the user already said the design is done.
-- `/plan-ceo-review`, `/plan-eng-review` and `/autoplan` are optional extra reviews, run only on request.
+- `/plan-eng-review` is an optional extra review, run only on request.
 
 **Phase 2: Execute (autonomous/automated)**
 - Always execute via `oh-my-claudecode:ralph` (ralph automatically selects strategy based on scale internally)
@@ -218,7 +217,7 @@ Phase 1: Design (conversation)  →  Phase 2: Execute (autonomous)  →  Phase 3
 - AskUserQuestion for improvement/approval decision
 - Improvement needed → re-enter Phase 2
 - Approved → `/gstack-ship` or manual commit
-- Optional follow-up: `/land-and-deploy` → `/canary` → `/document-release` → `/retro`
+- Optional follow-up: `/land-and-deploy` → `/canary` → `/document-release`
 
 **Boss rule:** For end-to-end requests, invoke `Skill(skill: "gstack-sprint")`. The gstack-sprint skill manages this 3-Phase workflow. When gstack-sprint is not installed, follow the prompt instructions above directly.
 
@@ -226,7 +225,7 @@ Phase 1: Design (conversation)  →  Phase 2: Execute (autonomous)  →  Phase 3
 
 | Phase | Skill | Description |
 |------|------|------|
-| Plan | `writing-plans` → `momus` | Task plan in `.briefing/plans/`, reviewed by momus. Optional extra reviews: `/plan-ceo-review`, `/plan-eng-review`, `/autoplan` |
+| Plan | `writing-plans` → `momus` | Task plan in `.briefing/plans/`, reviewed by momus. Optional extra review: `/plan-eng-review` |
 | Review | `/review` | Code review — scope-drift detection, adversarial review, plan-item completion check |
 | QA | `/qa https://...` | Browser QA + auto-fix loop |
 | Ship | `/gstack-ship` | Test→commit→PR. Includes review-readiness dashboard |

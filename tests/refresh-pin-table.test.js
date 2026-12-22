@@ -33,7 +33,7 @@ const SOURCES = {
 // row both lead with a link to the same repo, so anything that anchored on the
 // repo link alone instead of the full row shape would corrupt them.
 const DECOY_TOOLS = '| 4 | **[everything-claude-code](https://github.com/affaan-m/everything-claude-code)** (ECC) — affaan-m | 278 skills upstream. | Submodule `upstream/ecc`, SHA-pinned. |';
-const DECOY_COUNTS = '| [everything-claude-code](https://github.com/affaan-m/everything-claude-code) | 61 | coding-standards, fastapi-patterns |';
+const DECOY_COUNTS = '| [everything-claude-code](https://github.com/affaan-m/everything-claude-code) | 14 | coding-standards, api-design |';
 
 // `label` is the translated text of the diff link ("compare" / "comparer").
 function readme(heading, label) {
