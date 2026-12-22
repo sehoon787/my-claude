@@ -83,8 +83,10 @@ writeSub(Array.from({ length: 24 }, (_, i) => assistant('a' + i, 120 - i * 4)));
 results.push(check('over age → nudge, no deny', /handoff/.test((guard().output || {}).additionalContext || '') && !isDeny(guard())));
 
 // 4b. Active time: idle gaps count 0, active work counts, incremental cache equals a full parse.
+// One base time: reading the clock per row made gaps drift by a millisecond.
+const STAMP_BASE = Date.now();
 function stamped(id, minutesAgo) {
-  const timestamp = new Date(Date.now() - minutesAgo * MINUTE).toISOString();
+  const timestamp = new Date(STAMP_BASE - minutesAgo * MINUTE).toISOString();
   return JSON.stringify({ type: 'assistant', timestamp, message: { id, usage: { input_tokens: 1 } } }) + '\n';
 }
 const lastCtx = () => (guard().output || {}).additionalContext || '';
