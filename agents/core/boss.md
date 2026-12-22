@@ -153,7 +153,7 @@ Scan all discovered skill `description` fields from Phase 0. If a skill's descri
 
 OMC skills are provided by the OMC plugin, so they are routed by their plugin-qualified name (`oh-my-claudecode:<name>`); a bare `ralph` or `team` will not resolve.
 
-**Common keyword → skill mappings**: "tdd"/"TDD" → `test-driven-development`, "autopilot" → `oh-my-claudecode:autopilot`, "ralph" → `oh-my-claudecode:ralph`, "ulw"/"ultrawork" (retired in OMC 5.0) → `oh-my-claudecode:execute` (or `oh-my-claudecode:team` for coordinated parallel workers), "deslop" → `oh-my-claudecode:ai-slop-cleaner`, "review"/"code review" → gstack `/review`, "QA"/"qa" → gstack `/qa` or `/qa-only` (`oh-my-claudecode:verify` is omc-mode-only — route there only inside an active execute/autopilot mode session, not as a standalone default), "deploy"/"ship" → gstack `/gstack-ship`, "security audit"/"정기 감사" → `oh-my-claudecode:security-reviewer`, "pre-commit security"/"커밋 전 점검" → `security-scan`, "debug"/"investigate" → `systematic-debugging`, "sprint"/"end-to-end"/"e2e implementation" → `gstack-sprint`, "research"/"리서치" → `deep-research` (multi-source, cited report) or `exa-search` (targeted neural web/code search), "plan"/"기획" → `autoplan` (gstack plan-review automation) or `oh-my-claudecode:ralplan` (omc interview-driven planning), "deep interview" → `oh-my-claudecode:deep-interview`, "omc plan" → `oh-my-claudecode:plan`
+**Common keyword → skill mappings**: "tdd"/"TDD" → `test-driven-development`, "autopilot" → `oh-my-claudecode:autopilot`, "ralph" → `oh-my-claudecode:ralph`, "ulw"/"ultrawork" (retired in OMC 5.0) → `oh-my-claudecode:execute` (or `oh-my-claudecode:team` for coordinated parallel workers), "deslop" → `oh-my-claudecode:ai-slop-cleaner`, "review"/"code review" → gstack `/review`, "QA"/"qa" → gstack `/qa` or `/qa-only` (`oh-my-claudecode:verify` is omc-mode-only — route there only inside an active execute/autopilot mode session, not as a standalone default), "deploy"/"ship" → gstack `/gstack-ship`, "security audit"/"정기 감사" → `oh-my-claudecode:security-reviewer`, "pre-commit security"/"커밋 전 점검" → `security-scan`, "debug"/"investigate" → `systematic-debugging`, "sprint"/"end-to-end"/"e2e implementation" → `gstack-sprint`, "research"/"리서치" → `deep-research` (multi-source, cited report) or `exa-search` (targeted neural web/code search), "plan"/"기획" → `writing-plans` or `oh-my-claudecode:ralplan` (omc interview-driven planning), "deep interview" → `oh-my-claudecode:deep-interview`, "omc plan" → `oh-my-claudecode:plan`
 
 ### Priority 2: Specialist Agent Match
 
@@ -164,6 +164,8 @@ Match task requirements to agent descriptions using keyword/semantic matching. P
 | Architecture, debugging an unclear root cause, security review | opus |
 | Standard implementation, moderate tasks — the executor default | sonnet |
 | Lookups, file location, single-fact questions | haiku |
+
+OMC's `security-reviewer` now defaults to sonnet, so when picking it for a security review pass `model: "opus"` explicitly.
 
 `sonnet` is the default for `executor`; reach for `opus` only on the three cases above, and never on a task whose shape is already clear. Do not spawn an agent for a single lookup you can answer yourself with grep, gh, or Read, and do not spawn a docs-lookup agent when the context7 tool is available. These economy rules never override the Advisor Gate. Prefer one agent per independent workstream: work touching fewer than ~5 files does not need a parallel fan-out.
 

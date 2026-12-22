@@ -230,7 +230,7 @@ echo "Boss model:       $(grep '^model:' ~/.claude/agents/boss.md 2>/dev/null ||
 
 Expected:
 - Agents: 30
-- Skills (total):   152 (50 + Anthropic's 19 document/design skills + OMC's 84, less the gstack router)
+- Skills (total):   176 (50 + Anthropic's 19 document/design skills + OMC's 108, less the gstack router)
 - Skills (my-claude): 50
 - Rules: 48
 - Anthropic skills: 2 key skills (pdf, docx)
@@ -246,6 +246,6 @@ Expected:
   doesn't match after a reinstall, see "Updating or reinstalling the plugin" above)
 - Boss model: matches the current model in the published `agents/core/boss.md` on GitHub
 
-Note: the 84 OMC skills in `Skills (total)` are written by `omc setup`, which `install.sh` runs on a clean machine, so they count there but not in `Skills (my-claude)`. If the OMC plugin is already installed, `install.sh` skips copying the 19 OMC agent files ("Plugin detected — skipping agent file copy"), so `Agents` reads 11 and `Manifest` 508 (527 − 19); the plugin serves the OMC skills instead (a machine with the plugin showed only 2 OMC-named directories under `~/.claude/skills`), so `Skills (total)` reads lower. Any personal skills or rules already in `~/.claude` raise the totals above. All of these are expected. `Skills (total)` does not count the gstack router: `~/.claude/skills/gstack` is a link to the gstack runtime, which `find` does not follow.
+Note: the 108 OMC skills in `Skills (total)` are written by `omc setup`, which `install.sh` runs on a clean machine, so they count there but not in `Skills (my-claude)`. If the OMC plugin is already installed, `install.sh` skips copying the 19 OMC agent files ("Plugin detected — skipping agent file copy"), so `Agents` reads 11 and `Manifest` 508 (527 − 19); the plugin serves the OMC skills instead (a machine with the plugin showed only 2 OMC-named directories under `~/.claude/skills`), so `Skills (total)` reads lower. Any personal skills or rules already in `~/.claude` raise the totals above. All of these are expected. `Skills (total)` does not count the gstack router: `~/.claude/skills/gstack` is a link to the gstack runtime, which `find` does not follow.
 
 Setup complete. Boss orchestrator is ready.
