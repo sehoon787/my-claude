@@ -15,6 +15,8 @@ const asst = () => ({ type: 'assistant', message: { role: 'assistant', content: 
 
 const ASYNC = (id) => 'Async agent launched successfully.\nagentId: ' + id + '\nThe agent is working in the background.';
 const done = (id, status = 'completed') => notif('<task-id>' + id + '</task-id><status>' + status + '</status><summary>x</summary>');
+const queued = (t) => ({ type: 'queue-operation', operation: 'enqueue', content: '<task-notification><task-id>' + t + '</task-id><status>completed</status></task-notification>' });
+const attached = (t) => ({ type: 'attachment', attachment: { type: 'queued_command', prompt: '<task-notification><task-id>' + t + '</task-id><status>completed</status></task-notification>' } });
 const bash = (command) => ({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'tool_use', name: 'Bash', input: { command } }] } });
 
 function run(name, { entries, lam, workCounter = 5, acked = 0, ackSession, sessionStartHead, blockedPromptId, promptId = 'p1' }, expect) {
@@ -66,6 +68,10 @@ const results = [
   run('earlier-turn Agent stopped via TaskStop → block', { entries: [human('do x'), tool(ASYNC('aX')), asst(), human('stop it'), tool('Successfully stopped task: aX'), human('next'), tool('edited'), asst()], lam: NO_REPORT }, { blocked: true }),
   run('earlier-turn Bash background ID pending → pass', { entries: [human('do x'), tool('Command running in background with ID: b1. Output is being written to: /x'), asst(), human('status?'), tool('edited'), asst()], lam: NO_REPORT }, { blocked: false }),
   run('current turn launches Agent with Async text → pass', { entries: [human('do x'), tool('edited'), tool(ASYNC('aY')), asst()], lam: NO_REPORT }, { blocked: false }),
+  run('earlier Agent finished only via queue-operation → block', { entries: [human('do x'), tool(ASYNC('aX')), queued('aX'), asst(), human('next'), tool('edited'), asst()], lam: NO_REPORT }, { blocked: true }),
+  run('earlier Agent finished only via attachment queued_command → block', { entries: [human('do x'), tool(ASYNC('aX')), attached('aX'), asst(), human('next'), tool('edited'), asst()], lam: NO_REPORT }, { blocked: true }),
+  run('one user entry, two launch blocks, only first finished → pass', { entries: [human('do x'), { type: 'user', message: { role: 'user', content: [{ type: 'tool_result', content: ASYNC('a1') }, { type: 'tool_result', content: ASYNC('a2') }] } }, queued('a1'), asst(), human('next'), tool('edited'), asst()], lam: NO_REPORT }, { blocked: false }),
+  run('Bash output merely quoting the launch text is not pending → block', { entries: [human('do x'), tool('grep result: Command running in background with ID: zzz'), asst(), human('next'), tool('edited'), asst()], lam: NO_REPORT }, { blocked: true }),
   run('block reason includes 주의 사항 (ko)', { entries: [human('do x'), tool('edited'), asst()], lam: NO_REPORT }, { blocked: true, reason: '주의 사항' }),
 ];
 const failed = results.filter((r) => !r).length;
