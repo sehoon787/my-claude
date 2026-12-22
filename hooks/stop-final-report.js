@@ -19,6 +19,12 @@
 //     launched background work, are mid-request by definition — the hook
 //     never blocks there; it only records a report if one is present.
 //     Enforcement happens on human-initiated turns that launched nothing.
+//   - background work launched in an EARLIER turn that has not finished also
+//     counts as mid-request (boss.md forbids a final report while it is
+//     pending): the last ~4 MB of the transcript is scanned for launched task
+//     IDs (Agent "agentId:", Bash "Command running in background with ID:")
+//     and finished IDs (<task-notification> with a terminal <status>, or a
+//     TaskStop result); any launched ID not finished means never block.
 //
 // Loop safety (there is no built-in circuit breaker for Stop blocks):
 //   - blocks at most ONCE per prompt_id; on the second Stop of the same turn
@@ -73,15 +79,62 @@ try {
   //                fallback when origin is absent).
   //   background — a tool result in this turn launched background work
   //                (Agent run_in_background / Workflow / Bash background).
+//   pending    — any background task launched anywhere in the scanned tail has
+//                no finish record yet.
   //   mutated    — an assistant entry of this turn made a tool call that changes
   //                state: Edit/Write/NotebookEdit, or a Bash command matching
   //                MUTATION_CMD (the workCounter hook only sees Edit|Write).
+  var TAIL_BYTES = 4 * 1024 * 1024;
+  function readTail(file) {
+    var fd = fs.openSync(file, 'r');
+    try {
+      var size = fs.fstatSync(fd).size;
+      var len = Math.min(size, TAIL_BYTES);
+      var buf = Buffer.alloc(len);
+      fs.readSync(fd, buf, 0, len, size - len);
+      return buf.toString('utf8');
+    } finally { fs.closeSync(fd); }
+  }
+
+  var TERMINAL_STATUS = /<status>\s*(?:completed|failed|killed|stopped|error)\s*<\/status>/i;
+  // True when a launched background task (any turn) has no finish record.
+  function hasPendingBackground(lines) {
+    var launched = [];
+    var finished = {};
+    lines.forEach(function (line) {
+      if (!line) { return; }
+      var r; try { r = JSON.parse(line); } catch (e) { return; }
+      if (r.type !== 'user') { return; }
+      var c = r.message && r.message.content;
+      var text = typeof c === 'string' ? c : JSON.stringify(c || '');
+      var isToolResult = Array.isArray(c) && c.some(function (x) { return x && x.type === 'tool_result'; });
+      var m;
+      if (isToolResult) {
+        if (/launched|working in the background/i.test(text)) {
+          m = /agentId: ([\w-]+)/.exec(text);
+          if (m) { launched.push(m[1]); }
+        }
+        m = /Command running in background with ID: ([\w-]+)/.exec(text);
+        if (m) { launched.push(m[1]); }
+        m = /Successfully stopped task: ([\w-]+)/.exec(text);
+        if (m) { finished[m[1]] = true; }
+        return;
+      }
+      text.split('<task-notification>').slice(1).forEach(function (chunk) {
+        var id = /<task-id>\s*([^<\s]+)\s*<\/task-id>/.exec(chunk);
+        if (id && TERMINAL_STATUS.test(chunk)) { finished[id[1]] = true; }
+      });
+    });
+    return launched.some(function (id) { return !finished[id]; });
+  }
+
   function inspectTurn(transcriptPath) {
-    var res = { human: true, background: false, mutated: false };
+    var res = { human: true, background: false, mutated: false, pending: false };
     try {
       if (!transcriptPath || !fs.existsSync(transcriptPath)) { return res; }
-      var lines = fs.readFileSync(transcriptPath, 'utf8').split('\n');
-      var launch = /Workflow launched in background|Spawned successfully|running in background/i;
+      var lines = readTail(transcriptPath).split('\n');
+      res.pending = hasPendingBackground(lines);
+      var launch = /Workflow launched in background|Spawned successfully|running in background|Async agent launched|working in the background/i;
       for (var i = lines.length - 1; i >= 0; i--) {
         if (!lines[i]) { continue; }
         var r; try { r = JSON.parse(lines[i]); } catch (e) { continue; }
@@ -135,9 +188,9 @@ try {
     process.exit(0);
   }
 
-  // Mid-request turn (notification-triggered, or background work just
-  // launched) → never block; the request is not over yet.
-  if (!turn.human || turn.background) { process.exit(0); }
+  // Mid-request turn (notification-triggered, background work just launched,
+  // or background work from an earlier turn still pending) → never block.
+  if (!turn.human || turn.background || turn.pending) { process.exit(0); }
 
   // Already blocked once this turn → give up gracefully (loop guard).
   if (promptId && fr.blockedPromptId === promptId) {

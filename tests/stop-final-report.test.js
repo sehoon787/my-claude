@@ -13,6 +13,8 @@ const teammate = (t) => ({ type: 'user', message: { role: 'user', content: 'Anot
 const tool = (t) => ({ type: 'user', message: { role: 'user', content: [{ type: 'tool_result', content: t }] } });
 const asst = () => ({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'text', text: 'ok' }] } });
 
+const ASYNC = (id) => 'Async agent launched successfully.\nagentId: ' + id + '\nThe agent is working in the background.';
+const done = (id, status = 'completed') => notif('<task-id>' + id + '</task-id><status>' + status + '</status><summary>x</summary>');
 const bash = (command) => ({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'tool_use', name: 'Bash', input: { command } }] } });
 
 function run(name, { entries, lam, workCounter = 5, acked = 0, ackSession, sessionStartHead, blockedPromptId, promptId = 'p1' }, expect) {
@@ -59,6 +61,11 @@ const results = [
   run('wc=0, echo > file → block', { entries: [human('do x'), bash('echo hi > out.txt'), tool('ok'), asst()], lam: NO_REPORT, workCounter: 0 }, { blocked: true }),
   run('wc=0, gh pr merge → block', { entries: [human('do x'), bash('gh pr merge 5 --squash'), tool('ok'), asst()], lam: NO_REPORT, workCounter: 0 }, { blocked: true }),
   run('wc=0, Bash mutation in a PREVIOUS turn only → pass', { entries: [human('do x'), bash('git commit -m y'), tool('ok'), asst(), human('what now?'), asst()], lam: NO_REPORT, workCounter: 0 }, { blocked: false }),
+  run('earlier-turn Agent still pending, human turn with work → pass', { entries: [human('do x'), tool(ASYNC('aX')), asst(), human('status?'), tool('edited'), asst()], lam: NO_REPORT }, { blocked: false, ack: 0 }),
+  run('earlier-turn Agent finished via notification → block', { entries: [human('do x'), tool(ASYNC('aX')), asst(), done('aX'), asst(), human('next'), tool('edited'), asst()], lam: NO_REPORT }, { blocked: true }),
+  run('earlier-turn Agent stopped via TaskStop → block', { entries: [human('do x'), tool(ASYNC('aX')), asst(), human('stop it'), tool('Successfully stopped task: aX'), human('next'), tool('edited'), asst()], lam: NO_REPORT }, { blocked: true }),
+  run('earlier-turn Bash background ID pending → pass', { entries: [human('do x'), tool('Command running in background with ID: b1. Output is being written to: /x'), asst(), human('status?'), tool('edited'), asst()], lam: NO_REPORT }, { blocked: false }),
+  run('current turn launches Agent with Async text → pass', { entries: [human('do x'), tool('edited'), tool(ASYNC('aY')), asst()], lam: NO_REPORT }, { blocked: false }),
   run('block reason includes 주의 사항 (ko)', { entries: [human('do x'), tool('edited'), asst()], lam: NO_REPORT }, { blocked: true, reason: '주의 사항' }),
 ];
 const failed = results.filter((r) => !r).length;
