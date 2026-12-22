@@ -98,31 +98,36 @@ try {
 
   var TERMINAL_STATUS = /<status>\s*(?:completed|failed|killed|stopped|error)\s*<\/status>/i;
   // True when a launched background task (any turn) has no finish record.
+  function blockText(x) {
+    if (typeof x === 'string') { return x; }
+    if (!Array.isArray(x)) { return ''; }
+    return x.map(function (y) { return y ? (typeof y.text === 'string' ? y.text : blockText(y.content)) : ''; }).join('\n');
+  }
   function hasPendingBackground(lines) {
     var launched = [];
     var finished = {};
-    lines.forEach(function (line) {
-      if (!line) { return; }
-      var r; try { r = JSON.parse(line); } catch (e) { return; }
-      if (r.type !== 'user') { return; }
-      var c = r.message && r.message.content;
-      var text = typeof c === 'string' ? c : JSON.stringify(c || '');
-      var isToolResult = Array.isArray(c) && c.some(function (x) { return x && x.type === 'tool_result'; });
-      var m;
-      if (isToolResult) {
-        if (/launched|working in the background/i.test(text)) {
-          m = /agentId: ([\w-]+)/.exec(text);
-          if (m) { launched.push(m[1]); }
-        }
-        m = /Command running in background with ID: ([\w-]+)/.exec(text);
-        if (m) { launched.push(m[1]); }
-        m = /Successfully stopped task: ([\w-]+)/.exec(text);
-        if (m) { finished[m[1]] = true; }
-        return;
-      }
+    function noteFinished(text) {
       text.split('<task-notification>').slice(1).forEach(function (chunk) {
         var id = /<task-id>\s*([^<\s]+)\s*<\/task-id>/.exec(chunk);
         if (id && TERMINAL_STATUS.test(chunk)) { finished[id[1]] = true; }
+      });
+    }
+    lines.forEach(function (line) {
+      if (!line) { return; }
+      var r; try { r = JSON.parse(line); } catch (e) { return; }
+      // Mid-turn completions are queued, not written as "user" entries.
+      if (r.type === 'queue-operation') { noteFinished(blockText(r.content)); return; }
+      if (r.type === 'attachment') { noteFinished(blockText(r.attachment && r.attachment.prompt)); return; }
+      if (r.type !== 'user') { return; }
+      var c = r.message && r.message.content;
+      var results = Array.isArray(c) ? c.filter(function (x) { return x && x.type === 'tool_result'; }) : [];
+      if (results.length === 0) { noteFinished(blockText(c)); return; }
+      results.forEach(function (tr) {
+        var t = blockText(tr.content);
+        var m = /^Async agent launched[\s\S]*?agentId: ([\w-]+)/.exec(t) || /^Command running in background with ID: ([\w-]+)/.exec(t);
+        if (m) { launched.push(m[1]); }
+        m = /Successfully stopped task: ([\w-]+)/.exec(t);
+        if (m) { finished[m[1]] = true; }
       });
     });
     return launched.some(function (id) { return !finished[id]; });
