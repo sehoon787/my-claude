@@ -8,7 +8,7 @@
     "repo": "https://github.com/affaan-m/everything-claude-code",
     "path": "upstream/ecc",
     "method": "submodule",
-    "pinned_sha": "2cf567c031dc11b42375b90924b6bbeed6bed43e",
+    "pinned_sha": "40de59afeb0e345d880c9847ee7e4abaf77a918e",
     "pinned_date": "2026-12-22",
     "license": "MIT"
   },
@@ -17,7 +17,7 @@
     "path": "upstream/omc",
     "method": "submodule + npm-cli",
     "package": "oh-my-claude-sisyphus",
-    "pinned_sha": "f4b71cba07a4265be68f762125b4614cb93f5f62",
+    "pinned_sha": "6c8b573ac5ce7a338b16363cd9d90245138b3f27",
     "pinned_date": "2026-12-22",
     "license": "MIT"
   },
@@ -46,7 +46,7 @@
     "installCommand": "git clone --depth 1",
     "updateCommand": "git pull --ff-only",
     "syncFrequency": "on-install",
-    "pinned_sha": "5f8995cc2232539f9e991e1f7c05064f63d2663a",
+    "pinned_sha": "7a96b7f1c4ceb4474318f07cd7f5f41dbb9e4f33",
     "pinned_date": "2026-12-22",
     "license": "MIT"
   },
