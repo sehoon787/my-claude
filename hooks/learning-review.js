@@ -1,93 +1,215 @@
 #!/usr/bin/env node
-// SessionEnd hook: look back over the session and queue learning suggestions
-// for the user to approve (hooks/learning-cli.js). Deterministic, no LLM
-// call, prints nothing, never throws.
+// SessionEnd hook: queue rule suggestions for the user to approve
+// (hooks/learning-cli.js) and record when an approved learned skill was used.
+// Deterministic, no LLM call, no network, prints nothing, never throws.
 //
-//   rule   A user message, after the assistant has replied at least once,
-//          that states a standing preference or correction ("don't ...",
-//          "always ...", "from now on ...", "하지 마", "앞으로 ... 해줘").
-//          See isCorrection() for the exact rule.
-//   skill  An ordered chain of 2-4 agents/skills the user accepted back to
-//          back (adoption ledger) in >= 3 distinct sessions within 30 days.
+// Rule candidates come from Claude Code's own project memory: every
+// <projects root>/*/memory/*.md (MEMORY.md excluded) whose frontmatter type is
+// `user` or `feedback`. `type:` may sit at the top level or under `metadata:`.
+// The same preference saved in several projects becomes one candidate.
 //
-// At most two rule candidates per session, standing phrasing first.
-// Suggestions are deduped by key; keys already approved or dismissed are
-// never re-queued. At most 5 are pending: new ones beyond that are refused
-// and the refusal is audited. It also records when an approved learned item
-// was used (a Skill call of learned-*, or the same correction repeated), which
-// is what the curator ages items by.
+// Grouping (similar()): each file becomes two token sets, one from its name
+// and one from name + description. Latin words are lowercased, lose a plural
+// "s", and stop words and 1-2 letter words are dropped; a Hangul run becomes
+// its character bigrams, so Korean particles ("한국어로" vs "한국어는") still
+// share tokens. A few concepts are folded to one token so wording and language
+// do not hide a duplicate: report/reply/answer/response/보고/답변 -> one
+// "respond" token, korean/한국어/한글 -> one token, english/영어 -> one token.
+// Two files are the same rule when their name sets share >= 2 tokens with
+// Jaccard >= 0.6, or their full sets share >= 2 tokens with Jaccard >= 0.5. A
+// file joins a group only if it is similar to EVERY member and no member is
+// from its own project, so a missed duplicate is preferred to a merge of
+// different rules.
+//
+// A candidate's key is `memory:<project dir>/<file>`; a file already in an
+// approved or dismissed suggestion is never suggested again. Memory files stay
+// on disk, so a full queue loses nothing: nothing is audited when the queue is
+// full and the candidates come back when a slot frees up.
 //
 //   node learning-review.js   (stdin: SessionEnd payload with transcript_path)
 'use strict';
 const fs = require('fs');
+const path = require('path');
 const store = require('./learning-store.js');
-const adoption = require('./adoption-store.js');
-const { isRoutable } = require('./route-hint.js');
 
-const RULE_TEXT_MAX = 200;
-// Longer messages are task briefs or pasted text, not a one-line correction.
-const MESSAGE_MAX = 1500;
+const MEMORY_FILE_MAX_BYTES = 64 * 1024;
 const TRANSCRIPT_TAIL_BYTES = 32 * 1024 * 1024;
-const WORKFLOW_WINDOW_DAYS = 30;
-const WORKFLOW_MIN_SESSIONS = 3;
-const CHAIN_MIN = 2;
-const CHAIN_MAX = 4;
-// A session's corrections are mostly about that session's task; queue only
-// the two most rule-like, so one busy session cannot fill the pending queue.
-const RULES_PER_SESSION = 2;
-const STANDING = /(^|[^a-z])(always|never|from now on|going forward)([^a-z]|$)|항상|앞으로|다음부터|매번/i;
+const MEMORY_TYPES = new Set(['user', 'feedback']);
+const MIN_SHARED_TOKENS = 2;
+const MIN_JACCARD_NAME = 0.6;
+const MIN_JACCARD_ALL = 0.5;
+const CONCEPTS = new Map([
+  ...['report', 'reply', 'respond', 'response', 'answer', 'communicate', '보고', '답변', '응답'].map((w) => [w, 'concept:respond']),
+  ...['korean', '한국어', '한글'].map((w) => [w, 'concept:korean']),
+  ...['english', '영어'].map((w) => [w, 'concept:english']),
+]);
+const HANGUL_CONCEPTS = /(한국어|한글|영어|보고|답변|응답)/;
+const STOPWORDS = new Set(('the and for with that this from into onto when then than not are was were been being have has had will would should must can could may might shall ' +
+  'you your our their its but any all use used using user users feedback rule rules always never prefer prefers please make sure instead dont do does did get got ' +
+  'before after about over under only also each every more most such very just like want wants need needs ' +
+  'who what how why where which while them they there here his her him she out off per via yes ' +
+  '항상 하지 해줘 합니 니다 주세 세요 할때 때는 사용 한다').split(/\s+/));
 
-// ---------------------------------------------------------------- corrections
+// ---------------------------------------------------------------- memory files
 
-// English: phrases that state a rule anywhere in a sentence, and words that
-// only do so when they open the sentence ("Always run tests" vs "it always
-// fails", "Don't add tables" vs "I don't know").
-const EN_ANYWHERE = /(^|[^a-z])(stop (doing|using|adding|writing|making|putting)|from now on|going forward|instead of)([^a-z]|$)/;
-const EN_LEAD_IN = /^(?:(?:please|and|but|also|so|ok|okay|no)[,\s]+)*/;
-const EN_LEADING = /^(?:you (?:should|must) )?(?:don't|do not|never|always)(?![a-z])/;
-const EN_EXCLUDE = /^(?:never ?mind|don't worry|do not worry|don't know|do not know)/;
-// Korean: a negative imperative ("~지 마", "~지 말고") or "다음부터" is a rule
-// on its own; 항상 / 앞으로 / 대신 / 말고 only with an imperative ending
-// ("앞으로 영어로 써줘" yes, "항상 그랬잖아" no).
-const KO_STRONG = /지\s?마(?:$|[\s,.!~]|세요|십시오|라|요)|지\s?말고|지\s?말\s?것|다음부터/;
-const KO_WEAK = /항상|앞으로|대신|말고/;
-const KO_IMPERATIVE = /(해\s?줘|주세요|줘|하세요|해라|하자|해요|해|써|쓰세요|할\s?것|하도록|마|마세요|말\s?것)[.!~\s]*$/;
-const QUESTION = /[?？]\s*$/;
+const within = (child, root) => child === root || child.startsWith(root + path.sep);
 
-function isCorrection(sentence) {
-  const s = String(sentence || '').trim();
-  if (!s || QUESTION.test(s)) return false;
-  const lower = s.toLowerCase().replace(/[‘’]/g, "'");
-  const opening = lower.replace(EN_LEAD_IN, '');
-  if (EN_EXCLUDE.test(opening)) return false;
-  if (EN_ANYWHERE.test(lower) || EN_LEADING.test(opening)) return true;
-  if (KO_STRONG.test(s)) return true;
-  return KO_WEAK.test(s) && KO_IMPERATIVE.test(s);
+function unquote(v) {
+  return String(v).trim().replace(/^(["'])(.*)\1$/, '$2').trim();
 }
 
-// Code, quoted lines, and tagged blocks (system reminders, pasted content) are
-// never the user's own instruction.
-function stripNonProse(text) {
-  return String(text)
-    .replace(/```[\s\S]*?(```|$)/g, ' ')
-    .replace(/`[^`\n]*`/g, ' ')
-    .replace(/<([a-z][\w-]*)[^>]*>[\s\S]*?<\/\1>/gi, ' ')
-    .split('\n').filter((l) => !/^\s*>/.test(l)).join('\n');
+// Frontmatter of a memory file -> {name, description, type, body}; type is
+// read at the top level or nested under `metadata:` (block or inline form).
+function parseMemory(text) {
+  const m = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(text);
+  if (!m) return null;
+  const out = { name: '', description: '', type: '', body: text.slice(m[0].length) };
+  let inMeta = false;
+  for (const line of m[1].split(/\r?\n/)) {
+    const nested = /^\s+/.test(line);
+    const kv = /^\s*([A-Za-z_][\w-]*)\s*:\s*(.*)$/.exec(line);
+    if (!kv) continue;
+    const [, key, value] = kv;
+    if (!nested) {
+      inMeta = key === 'metadata';
+      if (inMeta) {
+        const inline = /\btype\s*:\s*["']?([A-Za-z]+)/.exec(value);
+        if (inline && !out.type) out.type = inline[1];
+      } else if (key === 'name' || key === 'description' || key === 'type') out[key] = unquote(value);
+    } else if (inMeta && key === 'type' && !out.type) out.type = unquote(value);
+  }
+  return out;
 }
 
-function splitSentences(text) {
-  return text.split(/\n+|(?<=[.!?。？])\s+/).map((s) => s.trim()).filter(Boolean);
+function firstBodyLine(body) {
+  for (const line of body.split(/\r?\n/)) {
+    const t = line.replace(/^[\s#>*\-]+/, '').trim();
+    if (t) return t;
+  }
+  return '';
 }
 
-// The correcting sentences of one user message, joined, or null.
-function correctionText(message) {
-  const text = String(message || '');
-  if (text.length > MESSAGE_MAX || !isRoutable(text)) return null;
-  const t = text.trim();
-  if (t.startsWith('<') || t.startsWith('[Request interrupted')) return null;
-  const hits = splitSentences(stripNonProse(t)).filter(isCorrection);
-  if (!hits.length) return null;
-  return hits.join(' ').replace(/\s+/g, ' ').slice(0, RULE_TEXT_MAX);
+function readMemoryFile(real) {
+  const st = fs.statSync(real);
+  if (!st.isFile() || st.size > MEMORY_FILE_MAX_BYTES) return null;
+  const parsed = parseMemory(fs.readFileSync(real, 'utf8'));
+  if (!parsed || !MEMORY_TYPES.has(parsed.type.toLowerCase())) return null;
+  const text = parsed.description || firstBodyLine(parsed.body);
+  return text ? { name: parsed.name, text, mtimeMs: st.mtimeMs } : null;
+}
+
+// Every user/feedback memory file under the projects root, sorted by key:
+// [{project, file, key, name, text, mtimeMs}]. Real paths are deduped, and a
+// symlink that leads outside the root is never followed. Never throws.
+function scanMemoryFiles(projectsRoot) {
+  const found = [];
+  let root;
+  try { root = fs.realpathSync(projectsRoot); } catch { return found; }
+  const seen = new Set();
+  let projects = [];
+  try { projects = fs.readdirSync(root).sort(); } catch { return found; }
+  for (const project of projects) {
+    try {
+      const memDir = fs.realpathSync(path.join(root, project, 'memory'));
+      if (!within(memDir, root)) continue;
+      for (const file of fs.readdirSync(memDir).sort()) {
+        if (!file.endsWith('.md') || file === 'MEMORY.md') continue;
+        try {
+          const real = fs.realpathSync(path.join(memDir, file));
+          if (!within(real, root) || seen.has(real)) continue;
+          seen.add(real);
+          const mem = readMemoryFile(real);
+          if (mem) found.push(Object.assign({ project, file, key: `memory:${project}/${file}` }, mem));
+        } catch { /* unreadable or broken file: skip it */ }
+      }
+    } catch { /* no memory dir, or a link out of the root */ }
+  }
+  return found;
+}
+
+// ---------------------------------------------------------------- grouping
+
+function tokenSet(text) {
+  const out = new Set();
+  for (const run of text.toLowerCase().match(/\p{Script=Hangul}+|(?:(?!\p{Script=Hangul})[\p{L}\p{N}])+/gu) || []) {
+    if (/^\p{Script=Hangul}/u.test(run)) {
+      run.split(HANGUL_CONCEPTS).forEach((piece, i) => {
+        if (i % 2) out.add(CONCEPTS.get(piece));
+        else for (let j = 0; j + 2 <= piece.length; j++) if (!STOPWORDS.has(piece.slice(j, j + 2))) out.add(piece.slice(j, j + 2));
+      });
+    } else {
+      const stem = run.length > 3 && run.endsWith('s') && !run.endsWith('ss') ? run.slice(0, -1) : run;
+      const concept = CONCEPTS.get(run) || CONCEPTS.get(stem);
+      if (concept) out.add(concept);
+      else if (stem.length > 2 && !STOPWORDS.has(stem) && !STOPWORDS.has(run)) out.add(stem);
+    }
+  }
+  return out;
+}
+
+// {name, all}: token sets of the file's name and of its name + description.
+function tokens(f) {
+  const name = f.name.replace(/[_-]+/g, ' ');
+  return { name: tokenSet(name), all: tokenSet(`${name} ${f.text}`) };
+}
+
+function overlaps(a, b, minJaccard) {
+  let shared = 0;
+  for (const t of a) if (b.has(t)) shared++;
+  return shared >= MIN_SHARED_TOKENS && shared / (a.size + b.size - shared) >= minJaccard;
+}
+
+function similar(a, b) {
+  return overlaps(a.name, b.name, MIN_JACCARD_NAME) || overlaps(a.all, b.all, MIN_JACCARD_ALL);
+}
+
+// Greedy and deterministic (files arrive sorted by key): [[file, ...], ...].
+function groupSimilar(files) {
+  const groups = [];
+  for (const f of files) {
+    const tk = tokens(f);
+    const home = groups.find((g) => g.every((m) => m.file.project !== f.project && similar(m.tokens, tk)));
+    if (home) home.push({ file: f, tokens: tk });
+    else groups.push([{ file: f, tokens: tk }]);
+  }
+  return groups.map((g) => g.map((m) => m.file));
+}
+
+const refOf = (f) => `${f.project}/${f.file}`;
+
+// Memory refs ("project/file") of our suggestions in the given statuses.
+function decidedRefs(rows, statuses) {
+  const refs = new Set();
+  for (const r of rows) {
+    if (!store.isOurs(r) || !statuses.includes(r.status)) continue;
+    for (const m of r.memory || []) refs.add(`${m.project}/${m.file}`);
+  }
+  return refs;
+}
+
+// Undecided rule candidates, cross-project groups first, then newest first:
+// [{kind:'rule', source:'memory', key, text, memory:[{project, file}]}].
+function memoryCandidates(home, opts) {
+  try {
+    const root = (opts && opts.projectsRoot) || store.learningPaths(home).projectsDir;
+    const rows = store.readSuggestions(home);
+    const approved = decidedRefs(rows, ['approved']);
+    const dismissed = decidedRefs(rows, ['dismissed']);
+    const ranked = [];
+    for (const group of groupSimilar(scanMemoryFiles(root))) {
+      if (group.some((f) => approved.has(refOf(f)))) continue;
+      const rest = group.filter((f) => !dismissed.has(refOf(f)));
+      if (!rest.length) continue;
+      const newest = rest.reduce((a, b) => (b.mtimeMs > a.mtimeMs ? b : a));
+      const projects = new Set(rest.map((f) => f.project)).size;
+      ranked.push({ projects, mtimeMs: newest.mtimeMs, cand: { kind: 'rule', source: 'memory', key: newest.key, text: newest.text, memory: rest.map((f) => ({ project: f.project, file: f.file })) } });
+    }
+    return ranked
+      .sort((a, b) => (b.projects > 1) - (a.projects > 1) || b.mtimeMs - a.mtimeMs || (a.cand.key < b.cand.key ? -1 : 1))
+      .map((r) => r.cand);
+  } catch {
+    return [];
+  }
 }
 
 // ---------------------------------------------------------------- transcript
@@ -105,140 +227,23 @@ function readTail(file) {
   }
 }
 
-function userText(content) {
-  if (typeof content === 'string') return content;
-  if (!Array.isArray(content)) return '';
-  if (content.some((c) => c && c.type === 'tool_result')) return '';
-  return content.filter((c) => c && c.type === 'text').map((c) => c.text || '').join('\n');
-}
-
-function toolsOf(entry) {
-  const content = (entry.message && entry.message.content) || [];
-  const tools = [];
-  for (const c of Array.isArray(content) ? content : []) {
-    if (!c || c.type !== 'tool_use') continue;
-    const input = c.input || {};
-    if (c.name === 'Agent' || c.name === 'Task') tools.push({ kind: 'agent', id: String(input.subagent_type || 'general-purpose') });
-    else if (c.name === 'Skill' && input.skill) tools.push({ kind: 'skill', id: String(input.skill).replace(/^\//, '') });
-  }
-  return tools;
-}
-
-function parse(line) {
-  try { return JSON.parse(line); } catch { return null; }
-}
-
-// Main-thread timeline: {type: 'user', text} | {type: 'assistant', tools}.
-// Only lines that can matter are JSON-parsed, which keeps a long session fast.
-function readTimeline(file) {
+// Slugs of learned-* skills the main thread called with the Skill tool.
+function learnedSkillUses(file) {
+  const used = new Set();
   let text = '';
   try { text = readTail(file); } catch { return []; }
-  const timeline = [];
   for (const line of text.split('\n')) {
-    if (line.includes('"type":"assistant"')) {
-      const useful = line.includes('"tool_use"') && /"name":"(Agent|Task|Skill)"/.test(line);
-      const e = useful ? parse(line) : null;
-      if (e && e.isSidechain) continue;
-      timeline.push({ type: 'assistant', tools: e ? toolsOf(e) : [] });
-    } else if (line.includes('"type":"user"') && !line.includes('"tool_use_id"')) {
-      const e = parse(line);
-      if (!e || e.type !== 'user' || e.isMeta || e.isSidechain || e.isCompactSummary) continue;
-      const t = userText(e.message && e.message.content);
-      if (t) timeline.push({ type: 'user', text: t });
+    if (!line.includes('"name":"Skill"') || !line.includes(store.LEARNED_PREFIX)) continue;
+    let e;
+    try { e = JSON.parse(line); } catch { continue; }
+    if (!e || e.isSidechain) continue;
+    const content = (e.message && e.message.content) || [];
+    for (const c of Array.isArray(content) ? content : []) {
+      const id = c && c.type === 'tool_use' && c.name === 'Skill' && c.input && c.input.skill ? String(c.input.skill).replace(/^\//, '') : '';
+      if (id.startsWith(store.LEARNED_PREFIX)) used.add(id);
     }
   }
-  return timeline;
-}
-
-// -> {rules: [{text, context}], skillUses: [slug]}
-function scanTimeline(timeline) {
-  const rules = [];
-  const skillUses = new Set();
-  let replied = false;
-  let lastTool = null;
-  for (const ev of timeline) {
-    if (ev.type === 'assistant') {
-      replied = true;
-      for (const t of ev.tools) {
-        lastTool = t;
-        if (t.kind === 'skill' && t.id.startsWith(store.LEARNED_PREFIX)) skillUses.add(t.id);
-      }
-      continue;
-    }
-    if (!replied) continue; // the opening prompt is a task, not a correction
-    const text = correctionText(ev.text);
-    if (text) rules.push({ text, context: lastTool });
-  }
-  return { rules, skillUses: [...skillUses] };
-}
-
-// Standing phrasing ("always", "앞으로") first, then the latest; one per key.
-function pickRules(rules) {
-  const seen = new Set();
-  return rules
-    .map((r, i) => ({ r, i, standing: STANDING.test(r.text) ? 1 : 0 }))
-    .sort((a, b) => b.standing - a.standing || b.i - a.i)
-    .filter(({ r }) => {
-      const key = store.normalizeText(r.text);
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    })
-    .slice(0, RULES_PER_SESSION)
-    .map(({ r }) => r);
-}
-
-// ---------------------------------------------------------------- workflows
-
-// Per session, runs of back-to-back accepted items (a reject breaks a run),
-// then every 2-4 long contiguous chain counted once per session.
-function workflowCandidates(events, now) {
-  const since = now - WORKFLOW_WINDOW_DAYS * store.DAY_MS;
-  const bySession = new Map();
-  events.forEach((e, i) => {
-    const t = Date.parse(e.ts);
-    if (!Number.isFinite(t) || t < since || t > now) return;
-    if ((e.harness || store.HARNESS) !== store.HARNESS || !e.session || e.session === 'unknown') return;
-    if (!bySession.has(e.session)) bySession.set(e.session, []);
-    bySession.get(e.session).push({ e, t, i });
-  });
-  const chains = new Map();
-  for (const [session, rows] of bySession) {
-    rows.sort((a, b) => a.t - b.t || a.i - b.i);
-    const runs = [[]];
-    for (const { e } of rows) {
-      const run = runs[runs.length - 1];
-      if (e.verdict !== 'accept' || e.id.startsWith(store.LEARNED_PREFIX)) { runs.push([]); continue; }
-      if (!run.length || run[run.length - 1].id !== e.id) run.push(e);
-    }
-    const seen = new Set();
-    for (const run of runs) {
-      for (let n = CHAIN_MIN; n <= CHAIN_MAX; n++) {
-        for (let s = 0; s + n <= run.length; s++) {
-          const steps = run.slice(s, s + n);
-          const key = steps.map((x) => x.id).join('>');
-          if (seen.has(key)) continue;
-          seen.add(key);
-          const c = chains.get(key) || { steps: steps.map((x) => ({ id: x.id, kind: x.kind || 'agent' })), sessions: [], intents: {} };
-          c.sessions.push(session);
-          for (const x of steps) if (x.intent && x.intent !== 'unknown') c.intents[x.intent] = (c.intents[x.intent] || 0) + 1;
-          chains.set(key, c);
-        }
-      }
-    }
-  }
-  const qualifying = [...chains.entries()].filter(([, c]) => c.sessions.length >= WORKFLOW_MIN_SESSIONS);
-  // A chain inside a longer qualifying chain is the same habit: keep the longer.
-  const within = (inner, outer) => inner !== outer && `>${outer}>`.includes(`>${inner}>`);
-  return qualifying
-    .filter(([key]) => !qualifying.some(([other]) => within(key, other)))
-    .map(([, c]) => ({
-      kind: 'skill',
-      name: `${store.LEARNED_PREFIX}${c.steps.map((st) => store.slugify(st.id, 24)).join('-then-')}`.slice(0, 64),
-      steps: c.steps,
-      intents: Object.keys(c.intents).sort((a, b) => c.intents[b] - c.intents[a]),
-      evidence: c.sessions,
-    }));
+  return [...used];
 }
 
 // ---------------------------------------------------------------- queue
@@ -250,50 +255,34 @@ function markUsed(state, slug, now) {
   return true;
 }
 
-// Queue candidates: dedupe by key, refuse beyond MAX_PENDING (audited once
-// per key), and count a re-detected approved rule as a use of that rule.
+// Queue candidates: skip a key or a memory file already in any suggestion, and
+// stop at MAX_PENDING without writing anything (memory stays on disk).
 function queueSuggestions(home, candidates, now, session) {
   const rows = store.readSuggestions(home);
-  const state = store.readState(home);
-  let rowsChanged = false;
-  let stateChanged = false;
-  const refusedKeys = new Set(store.readAudit(home).filter((r) => r.action === 'cap_refused').map((r) => r.key));
+  const known = new Set();
+  for (const r of rows) if (store.isOurs(r)) for (const m of r.memory || []) known.add(`${m.project}/${m.file}`);
   const added = [];
   for (const cand of candidates) {
     const key = store.suggestionKey(cand);
-    const existing = rows.find((r) => r.key === key && store.isOurs(r));
-    if (existing) {
-      if (existing.status === 'approved' && existing.slug) stateChanged = markUsed(state, existing.slug, now) || stateChanged;
-      continue;
-    }
-    if (rows.filter((r) => r.status === 'pending' && store.isOurs(r)).length >= store.MAX_PENDING) {
-      if (!refusedKeys.has(key)) {
-        store.audit(home, now, 'cap_refused', { key, kind: cand.kind, reason: `${store.MAX_PENDING} suggestions already pending` });
-        refusedKeys.add(key);
-      }
-      continue;
-    }
+    if (rows.some((r) => r.key === key && store.isOurs(r))) continue;
+    if ((cand.memory || []).some((m) => known.has(`${m.project}/${m.file}`))) continue;
+    if (rows.filter((r) => r.status === 'pending' && store.isOurs(r)).length >= store.MAX_PENDING) break;
     const row = Object.assign({ id: store.nextSuggestionId(rows), kind: cand.kind, status: 'pending', key, created_at: store.iso(now), harness: store.HARNESS, session: session || 'unknown' }, cand);
     rows.push(row);
     added.push(row);
-    rowsChanged = true;
     store.audit(home, now, 'suggest', { suggestion: row.id, key, before: null, after: { status: 'pending' } });
   }
-  if (rowsChanged) store.writeSuggestions(home, rows);
-  if (stateChanged) store.writeState(home, state);
+  if (added.length) store.writeSuggestions(home, rows);
   return added;
 }
 
 function review(opts) {
   const o = opts || {};
   const now = o.now || Date.now();
-  const scan = o.transcriptPath ? scanTimeline(readTimeline(o.transcriptPath)) : { rules: [], skillUses: [] };
   const state = store.readState(o.home);
-  const used = scan.skillUses.filter((slug) => markUsed(state, slug, now));
+  const used = (o.transcriptPath ? learnedSkillUses(o.transcriptPath) : []).filter((slug) => markUsed(state, slug, now));
   if (used.length) store.writeState(o.home, state);
-  const rules = pickRules(scan.rules).map((r) => ({ kind: 'rule', text: r.text, context: r.context, scope: 'global', evidence: [o.session || 'unknown'] }));
-  const skills = workflowCandidates(adoption.readLedger(o.home), now);
-  return queueSuggestions(o.home, [...rules, ...skills], now, o.session);
+  return queueSuggestions(o.home, memoryCandidates(o.home, { projectsRoot: o.projectsRoot }), now, o.session);
 }
 
 function main() {
@@ -302,7 +291,7 @@ function main() {
   review({ transcriptPath: input.transcript_path, session: input.session_id ? String(input.session_id) : 'unknown' });
 }
 
-module.exports = { correctionText, isCorrection, pickRules, queueSuggestions, readTimeline, review, scanTimeline, workflowCandidates };
+module.exports = { groupSimilar, learnedSkillUses, memoryCandidates, parseMemory, queueSuggestions, review, scanMemoryFiles, similar, tokens };
 
 if (require.main === module) {
   try { main(); } catch { /* fail open: session end must never error */ }
