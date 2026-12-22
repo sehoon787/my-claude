@@ -20,6 +20,8 @@ const HARNESS = 'claude';
 const MAX_PENDING = 5;
 const MAX_ACTIVE_ITEMS = 20;
 const LEARNED_PREFIX = 'learned-';
+// Harnesses an approved rule is shared with (see sharesWith).
+const SHARED_TARGETS = ['claude', 'codex'];
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 function learningPaths(home) {
@@ -34,6 +36,7 @@ function learningPaths(home) {
     archive: path.join(base.shared, 'learned-archive'),
     rulesDir: path.join(h, '.claude', 'rules', 'user'),
     skillsDir: path.join(h, '.claude', 'skills'),
+    projectsDir: path.join(h, '.claude', 'projects'),
   };
 }
 
@@ -49,6 +52,7 @@ function normalizeText(text) {
 }
 
 function suggestionKey(s) {
+  if (s.source === 'memory' && s.key) return s.key;
   if (s.kind === 'skill') return `skill:${(s.steps || []).map((st) => st.id).join('>')}`;
   return `rule:${normalizeText(s.text)}`;
 }
@@ -99,9 +103,26 @@ function exists(p) {
   try { fs.statSync(p); return true; } catch { return false; }
 }
 
-// Items that count toward the cap: not archived, file still in place.
-function liveItems(state) {
-  return Object.values(state.items).filter((it) => isOurs(it) && it.status !== 'archived' && exists(it.path));
+// A rule item approved by either harness that lists this harness in `targets`.
+// Items without `targets` are never shared.
+function sharesWith(item) {
+  return !!item && item.kind === 'rule' && Array.isArray(item.targets) && item.targets.includes(HARNESS);
+}
+
+// Items this harness shows and manages: its own, plus shared rules.
+function isVisible(item) {
+  return isOurs(item) || sharesWith(item);
+}
+
+// This harness's copy of a rule: the approving harness's file for its own
+// items, the mirrored file in the user-owned rules dir for the other's.
+function itemFile(home, item) {
+  return isOurs(item) ? item.path : path.join(learningPaths(home).rulesDir, `${item.slug}.md`);
+}
+
+// Items that count toward the cap, once each: not archived, file in place.
+function liveItems(state, home) {
+  return Object.values(state.items).filter((it) => isVisible(it) && it.status !== 'archived' && exists(itemFile(home, it)));
 }
 
 function mtimeOf(p) {
@@ -165,10 +186,13 @@ module.exports = {
   LEARNED_PREFIX,
   MAX_ACTIVE_ITEMS,
   MAX_PENDING,
+  SHARED_TARGETS,
   audit,
   exists,
   iso,
   isOurs,
+  isVisible,
+  itemFile,
   lastUseMs,
   learningPaths,
   liveItems,
@@ -179,6 +203,7 @@ module.exports = {
   readAudit,
   readState,
   readSuggestions,
+  sharesWith,
   slugify,
   suggestionKey,
   writeAtomic,

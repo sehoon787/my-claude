@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Persona rule CLI: list/accept/reject suggestions, plus
 // `adoption <list|pin|unpin|reset|undo>` (hooks/adoption-cli.js) and
-// `learn <list|show|approve|dismiss|pin|unpin|curate|rollback>` (hooks/learning-cli.js)
+// `learn <list|show|candidates|promote|skip|approve|dismiss|pin|unpin|curate|sync|rollback>` (hooks/learning-cli.js)
 // Runs synchronously — no async/await, ES5-compatible
 
 var fs = require('fs');
@@ -237,5 +237,5 @@ if (command === 'clean') {
 // Unknown command or no command
 process.stdout.write('Usage: persona-rule.js <list|accept|reject|clean> [agent_type]\n' +
   '       persona-rule.js adoption <list [--intent X] | pin <id> <intent> | unpin <id> <intent> | reset [<id>] | undo <ts> [<id>]>\n' +
-  '       persona-rule.js learn <list | show <id> | approve <id> [--as "<rule>"] | dismiss <id> | pin <slug> | unpin <slug> | curate [--dry-run] | rollback <audit-id>>\n');
+  '       persona-rule.js learn <list | show <id> | candidates | promote <project/file>... --as "<rule>" | skip <project/file>... | approve <id> [--as "<rule>"] | dismiss <id> | pin <slug> | unpin <slug> | curate [--dry-run] | sync | rollback <audit-id>>\n');
 process.exit(0);

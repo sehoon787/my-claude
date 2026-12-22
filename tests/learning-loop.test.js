@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Learning loop (hooks/learning-store.js, learning-review.js, learning-cli.js):
-// correction and repeated-workflow detection, the pending queue, approval
-// into the user-owned layer, the curator, rollback, and SessionStart
-// surfacing. Runs against synthetic $HOMEs only — never the developer's real
-// ~/.claude, ~/.config/agent-harness, or ~/.omc.
+// rule candidates from project memory, the pending queue, promote/skip,
+// approval into the user-owned layer, sharing with the other harness, the
+// curator, rollback, and SessionStart surfacing. Runs against synthetic $HOMEs
+// only — never the developer's real ~/.claude, ~/.config/agent-harness, or
+// ~/.omc. All memory text below is invented.
 // `node tests/learning-loop.test.js`
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path'), cp = require('child_process');
@@ -39,160 +40,246 @@ function runCli(home, argv, now) {
   return { code, out };
 }
 
-// ---------------------------------------------------------------- transcripts
+// ---------------------------------------------------------------- memory fixtures
 
-function userLine(text) {
-  return JSON.stringify({ type: 'user', message: { role: 'user', content: text }, sessionId: 's' });
+function projectsRootOf(home) {
+  return path.join(home, '.claude', 'projects');
 }
-function assistantLine(tools) {
-  return JSON.stringify({
-    type: 'assistant',
-    message: { role: 'assistant', content: [{ type: 'text', text: 'done' }, ...(tools || []).map((t, i) => ({ type: 'tool_use', id: `tu${i}`, name: t.name, input: t.input }))] },
-  });
+// Writes <home>/.claude/projects/<project>/memory/<file>; `at` sets its mtime.
+function writeMemory(home, project, file, spec, at) {
+  const s = spec || {};
+  const typeLines = s.nested ? ['metadata:', `  type: ${s.type}`] : [`type: ${s.type}`];
+  const text = s.raw || ['---', `name: ${s.name}`, `description: ${s.description}`, ...(s.type ? typeLines : []), '---', '', s.body || `${s.description}\n\n**Why:** invented reason.\n**How to apply:** invented steps.`, ''].join('\n');
+  const file2 = path.join(projectsRootOf(home), project, 'memory', file);
+  fs.mkdirSync(path.dirname(file2), { recursive: true });
+  fs.writeFileSync(file2, text);
+  const t = new Date(at || NOW);
+  fs.utimesSync(file2, t, t);
+  return file2;
 }
-function toolResultLine(text) {
-  return JSON.stringify({ type: 'user', message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'tu0', content: text }] } });
-}
-function writeTranscript(lines) {
-  const file = path.join(ROOT, `t${Math.random().toString(36).slice(2)}.jsonl`);
-  fs.writeFileSync(file, lines.join('\n') + '\n');
-  return file;
-}
+const refs = (cands) => cands.map((c) => c.memory.map((m) => `${m.project}/${m.file}`).sort().join('+'));
+const projectCount = (c) => new Set(c.memory.map((m) => m.project)).size;
 
-// ---------------------------------------------------------------- correction rule
-
-const correctionCases = [
-  ["Don't use tables in the summary.", true],
-  ['Never push to main without asking.', true],
-  ['Always write tests first', true],
-  ['No, don’t add comments to every line', true],
-  ['You should always run the linter before committing', true],
-  ['From now on answer in Korean', true],
-  ['Stop doing force pushes', true],
-  ['Use pnpm instead of npm', true],
-  ['표는 항상 한국어로 작성해줘, 영어 헤더 쓰지 마', true],
-  ['영어 헤더 쓰지 마세요', true],
-  ['다음부터 커밋 전에 테스트 돌려', true],
-  ['앞으로 커밋 메시지는 영어로 써줘', true],
-  ['npm 말고 pnpm 써', true],
-  ['그렇게 하지 말고 파일을 나눠', true],
-  ['it always fails on CI', false],
-  ["I don't know why it broke", false],
-  ['Should I always use pnpm?', false],
-  ['Why did you use npm instead of pnpm?', false],
-  ['never mind, keep going', false],
-  ['Ok, never mind.', false],
-  ['No, never mind, keep going', false],
-  ["Don't know, you pick", false],
-  ["Don't worry about the warnings", false],
-  ['항상 그랬잖아', false],
-  ['제가 대신 할게요', false],
-  ['다음부터 이렇게 할까?', false],
-  ['looks good, ship it', false],
-];
-for (const [text, want] of correctionCases) {
-  check(`correction ${JSON.stringify(text)} -> ${want}`, review.isCorrection(text) === want);
-}
-check('"always" inside a code block is not a correction', review.correctionText('Run this:\n```\n# always run tests\n```') === null);
-check('"never" inside inline code is not a correction', review.correctionText('the flag is `--never-fail`, check it') === null);
-check('quoted line is not a correction', review.correctionText('> Always use tabs\nthat is what the doc says') === null);
-check('slash command is not a correction', review.correctionText('/review never skip tests') === null);
-check('task notification is not a correction', review.correctionText('<task-notification>Always ...</task-notification>') === null);
-check('a long pasted brief is not a correction', review.correctionText(`Always do X. ${'context '.repeat(300)}`) === null);
-check('correcting sentences are kept, others dropped',
-  review.correctionText('Nice work. Don\'t use emojis in commit messages. Thanks') === "Don't use emojis in commit messages.");
-check('correction text capped at 200 chars', review.correctionText(`Always ${'x'.repeat(400)}`).length === 200);
-
-// ---------------------------------------------------------------- transcript scan
-
-{
-  const timeline = review.readTimeline(writeTranscript([
-    userLine('Always use the executor for this. Build the report.'),
-    assistantLine([{ name: 'Agent', input: { subagent_type: 'executor', prompt: 'x' } }]),
-    toolResultLine('Always remember: results here'),
-    assistantLine([]),
-    userLine('표는 항상 한국어로 작성해줘, 영어 헤더 쓰지 마'),
-    assistantLine([{ name: 'Skill', input: { skill: 'learned-investigate-then-debugger' } }]),
-    userLine('what does it do?'),
-    userLine('<command-name>/clear</command-name>'),
-  ]));
-  const scan = review.scanTimeline(timeline);
-  check('first prompt of the session is never a correction', scan.rules.length === 1, JSON.stringify(scan.rules));
-  check('tool results are not user messages', !scan.rules.some((r) => r.text.includes('remember')));
-  check('context = the agent that ran just before', scan.rules[0] && scan.rules[0].context && scan.rules[0].context.id === 'executor' && scan.rules[0].context.kind === 'agent');
-  check('Skill use of a learned skill is recorded', scan.skillUses.length === 1 && scan.skillUses[0] === 'learned-investigate-then-debugger');
-}
-
-{
-  const picked = review.pickRules([
-    { text: '수정은 하지마' },
-    { text: '앞으로 표는 한국어로 써줘' },
-    { text: '멈추지 말고 진행해' },
-    { text: '멈추지 말고 진행해!' },
-  ]).map((r) => r.text);
-  check('per session: at most 2 rules, standing phrasing first, then latest, deduped',
-    picked.length === 2 && picked[0] === '앞으로 표는 한국어로 써줘' && picked[1] === '멈추지 말고 진행해!', picked.join(' | '));
-}
-
-// ---------------------------------------------------------------- review hook (spawned)
+// ---------------------------------------------------------------- memory scan
 
 {
   const HOME = newHome();
-  const transcript = writeTranscript([
-    userLine('Summarize the release notes'),
-    assistantLine([{ name: 'Agent', input: { subagent_type: 'executor' } }]),
-    userLine('표는 항상 한국어로 작성해줘, 영어 헤더 쓰지 마'),
-  ]);
+  writeMemory(HOME, 'p-alpha', 'top.md', { name: 'top level type', description: 'Top level feedback rule', type: 'feedback' });
+  writeMemory(HOME, 'p-alpha', 'nested.md', { name: 'nested type', description: 'Nested user rule', type: 'user', nested: true });
+  writeMemory(HOME, 'p-alpha', 'ref.md', { name: 'a reference', description: 'Where the dashboards live', type: 'reference' });
+  writeMemory(HOME, 'p-alpha', 'proj.md', { name: 'a project fact', description: 'Release freeze starts Friday', type: 'project' });
+  writeMemory(HOME, 'p-alpha', 'MEMORY.md', { name: 'index', description: 'Index entry that must be ignored', type: 'feedback' });
+  writeMemory(HOME, 'p-alpha', 'plain.md', { raw: '# no frontmatter at all\nsome text\n' });
+  writeMemory(HOME, 'p-alpha', 'notes.txt', { name: 'wrong extension', description: 'Not a markdown file', type: 'feedback' });
+  writeMemory(HOME, 'p-beta', 'inline.md', { raw: '---\nname: inline meta\ndescription: "Quoted inline metadata rule"\nmetadata: {type: feedback}\n---\nbody\n' });
+  writeMemory(HOME, 'p-beta', 'nodesc.md', { raw: '---\nname: no description\ntype: user\n---\n\n\n- First body line becomes the text\nmore\n' });
+  const found = review.scanMemoryFiles(projectsRootOf(HOME));
+  check('memory scan: type at top level and under metadata:, user and feedback only, MEMORY.md ignored',
+    found.map((f) => `${f.project}/${f.file}`).join(',') === 'p-alpha/nested.md,p-alpha/top.md,p-beta/inline.md,p-beta/nodesc.md', found.map((f) => `${f.project}/${f.file}`).join(','));
+  check('memory scan: text = description (unquoted), else the first body line', found.find((f) => f.file === 'inline.md').text === 'Quoted inline metadata rule' && found.find((f) => f.file === 'nodesc.md').text === 'First body line becomes the text');
+  const cands = review.memoryCandidates(HOME);
+  check('candidate shape and key', cands.length === 4 && cands.every((c) => c.kind === 'rule' && c.source === 'memory' && /^memory:p-(alpha|beta)\/[a-z]+\.md$/.test(c.key) && c.memory.length === 1 && c.text)
+    && store.suggestionKey(cands[0]) === cands[0].key, JSON.stringify(cands[0]));
+}
+
+// ---------------------------------------------------------------- bad, huge and escaping files
+
+{
+  const HOME = newHome();
+  const OUTSIDE = fs.mkdtempSync(path.join(ROOT, 'outside-'));
+  writeMemory(HOME, 'p-ok', 'good.md', { name: 'good rule', description: 'A perfectly good rule', type: 'feedback' });
+  writeMemory(HOME, 'p-ok', 'huge.md', { name: 'huge', description: 'Too big', type: 'feedback', body: 'x'.repeat(70 * 1024) });
+  writeMemory(HOME, 'p-ok', 'garbage.md', { raw: '---\n\u0000\u0001: : :\n' });
+  writeMemory(HOME, 'p-ok', 'unterminated.md', { raw: '---\nname: x\ntype: feedback\ndescription: never closed\n' });
+  fs.mkdirSync(path.join(projectsRootOf(HOME), 'p-ok', 'memory', 'a-directory.md'), { recursive: true });
+  fs.mkdirSync(path.join(OUTSIDE, 'memory'), { recursive: true });
+  fs.writeFileSync(path.join(OUTSIDE, 'memory', 'leak.md'), '---\nname: leak\ndescription: Outside the projects root\ntype: feedback\n---\n');
+  fs.symlinkSync(OUTSIDE, path.join(projectsRootOf(HOME), 'p-link-dir'));
+  fs.mkdirSync(path.join(projectsRootOf(HOME), 'p-link-file', 'memory'), { recursive: true });
+  fs.symlinkSync(path.join(OUTSIDE, 'memory', 'leak.md'), path.join(projectsRootOf(HOME), 'p-link-file', 'memory', 'leak.md'));
+  fs.symlinkSync(path.join(projectsRootOf(HOME), 'p-ok'), path.join(projectsRootOf(HOME), 'p-same-dir'));
+  const found = review.scanMemoryFiles(projectsRootOf(HOME));
+  check('bad, huge, unterminated, directory and escaping-symlink files are skipped; a same-root alias counts once',
+    found.map((f) => `${f.project}/${f.file}`).join(',') === 'p-ok/good.md', found.map((f) => `${f.project}/${f.file}`).join(','));
+  check('a missing projects root yields no candidates', review.memoryCandidates(HOME, { projectsRoot: path.join(ROOT, 'nope') }).length === 0 && review.scanMemoryFiles('/nonexistent-root').length === 0);
+}
+
+// ---------------------------------------------------------------- grouping
+
+{
+  const HOME = newHome();
+  writeMemory(HOME, 'p1', 'lang.md', { name: '항상 한국어로 답변', description: '사용자는 모든 응답을 한국어로 받기를 원함', type: 'feedback' });
+  writeMemory(HOME, 'p2', 'ko.md', { name: '답변은 한국어로', description: '보고서와 상태 메시지는 한국어', type: 'user' });
+  writeMemory(HOME, 'p3', 'korean.md', { name: '한국어 답변 유지', description: '모든 응답에서 한국어 사용', type: 'feedback', nested: true });
+  writeMemory(HOME, 'p1', 'tests.md', { name: 'Always run tests before commit', description: 'Execution of the full test suite is required', type: 'feedback' });
+  writeMemory(HOME, 'p2', 'lint.md', { name: 'Always run the linter before commit', description: 'Formatting errors break the build', type: 'feedback' });
+  writeMemory(HOME, 'p1', 'en-a.md', { name: 'Always answer in English', description: 'Replies to the team stay in English', type: 'feedback' });
+  writeMemory(HOME, 'p3', 'en-b.md', { name: 'reply-in-english', description: 'Keep every answer in English for the reviewers', type: 'feedback' });
+  writeMemory(HOME, 'p4', 'en-ko.md', { name: 'Answer in Korean for the PI', description: 'The PI reads only Korean', type: 'feedback' });
+  const c = review.memoryCandidates(HOME);
+  const groups = refs(c);
+  check('Korean-language duplicates in 3 projects form one candidate, and the same rule written in English joins it', groups.includes('p1/lang.md+p2/ko.md+p3/korean.md+p4/en-ko.md'), groups.join(' | '));
+  check('English-language duplicates in 2 projects form one candidate', groups.includes('p1/en-a.md+p3/en-b.md'), groups.join(' | '));
+  check('two different rules that share words are not merged', groups.includes('p1/tests.md') && groups.includes('p2/lint.md'), groups.join(' | '));
+  check('answer-in-English and answer-in-Korean are different rules', !groups.some((g) => g.includes('en-a.md') && g.includes('lang.md')), groups.join(' | '));
+  check('candidates found in 2+ projects come first', projectCount(c[0]) > 1 && projectCount(c[1]) > 1 && c.slice(2).every((x) => projectCount(x) === 1), c.map(projectCount).join(','));
+  const korean = c.find((x) => x.memory.length === 4);
+  check('a group is keyed by one of its files and shows its text', korean.key.startsWith('memory:p') && korean.text.length > 0 && korean.memory.length === 4);
+  check('grouping is deterministic', JSON.stringify(review.memoryCandidates(HOME)) === JSON.stringify(c));
+}
+
+{
+  const HOME = newHome();
+  writeMemory(HOME, 'p1', 'a.md', { name: 'Prefer small commits', description: 'Keep commits under a hundred lines', type: 'feedback' }, NOW - 5 * DAY);
+  writeMemory(HOME, 'p2', 'b.md', { name: 'Prefer small commits', description: 'Keep commits under a hundred lines', type: 'feedback' }, NOW - 9 * DAY);
+  writeMemory(HOME, 'p2', 'c.md', { name: 'Name branches by ticket', description: 'Branch names start with the ticket number', type: 'feedback' }, NOW - 1 * DAY);
+  writeMemory(HOME, 'p1', 'd.md', { name: 'Use plain language', description: 'Avoid jargon in summaries', type: 'user' }, NOW - 3 * DAY);
+  writeMemory(HOME, 'p1', 'same-project.md', { name: 'Prefer small commits', description: 'Keep commits under a hundred lines', type: 'feedback' }, NOW - 4 * DAY);
+  const c = review.memoryCandidates(HOME);
+  check('cross-project first, then newest first; a duplicate inside one project is not merged',
+    refs(c).join(' | ') === 'p1/a.md+p2/b.md | p2/c.md | p1/d.md | p1/same-project.md', refs(c).join(' | '));
+}
+
+// ---------------------------------------------------------------- queue, decided files, full queue
+
+{
+  const HOME = newHome();
+  writeMemory(HOME, 'p1', 'x1.md', { name: 'Prefer small commits', description: 'Keep commits under a hundred lines', type: 'feedback' }, NOW - 2 * DAY);
+  writeMemory(HOME, 'p2', 'x2.md', { name: 'Prefer small commits', description: 'Keep commits under a hundred lines', type: 'feedback' }, NOW - 3 * DAY);
+  writeMemory(HOME, 'p3', 'x3.md', { name: 'Prefer small commits', description: 'Keep commits under a hundred lines', type: 'feedback' }, NOW - 4 * DAY);
+  writeMemory(HOME, 'p1', 'solo.md', { name: 'Use plain language', description: 'Avoid jargon in summaries', type: 'user' }, NOW - 1 * DAY);
+  const added = review.review({ home: HOME, session: 's1', now: NOW });
+  const rows = store.readSuggestions(HOME);
+  check('review queues one suggestion per candidate, source memory, with its files', added.length === 2 && rows.length === 2 && rows[0].source === 'memory' && rows[0].memory.length === 3 && rows[0].kind === 'rule' && rows[0].status === 'pending', JSON.stringify(rows[0]));
+  check('review twice queues nothing new', review.review({ home: HOME, session: 's2', now: NOW }).length === 0 && store.readSuggestions(HOME).length === 2);
+  const list = runCli(HOME, ['list']).out;
+  check('learn list says how many projects a candidate came from', list.includes('(from 3 projects)') && list.includes('(from 1 project)'), list);
+  const session = runCli(HOME, ['session-start']).out;
+  check('[Learn] line carries the project count and the commands', session.includes('(from 3 projects)') && session.includes('learn approve L1') && session.includes('learn dismiss L1'), session);
+
+  // An edited memory is not suggested again once decided.
+  runCli(HOME, ['dismiss', 'L2']);
+  writeMemory(HOME, 'p1', 'solo.md', { name: 'Use plain language', description: 'Avoid jargon everywhere, rewritten', type: 'user' }, NOW);
+  review.review({ home: HOME, session: 's3', now: NOW });
+  check('a dismissed memory file is never suggested again, even after an edit', store.readSuggestions(HOME).length === 2 && !review.memoryCandidates(HOME).some((c) => c.memory.some((m) => m.file === 'solo.md')));
+
+  // Approved group: no file of it comes back, even when a new project joins it.
+  runCli(HOME, ['approve', 'L1', '--as', 'Keep commits small.']);
+  writeMemory(HOME, 'p4', 'x4.md', { name: 'Prefer small commits', description: 'Keep commits under a hundred lines', type: 'feedback' });
+  check('an approved group is not suggested again, and a new duplicate joining it is not either', review.memoryCandidates(HOME).length === 0 && review.review({ home: HOME, session: 's4', now: NOW }).length === 0);
+}
+
+{
+  // A group with a dismissed file: the rest is suggested, the dismissed file is dropped.
+  const HOME = newHome();
+  for (const p of ['p1', 'p2', 'p3']) writeMemory(HOME, p, 'g.md', { name: 'Prefer small commits', description: 'Keep commits under a hundred lines', type: 'feedback' });
+  const sk = runCli(HOME, ['skip', 'p3/g.md']);
+  const c = review.memoryCandidates(HOME);
+  check('group with a dismissed file: the decided file is dropped, the rest is suggested', sk.code === 0 && refs(c).join('|') === 'p1/g.md+p2/g.md', `${sk.out} ${refs(c)}`);
+  runCli(HOME, ['skip', 'p1/g.md']);
+  runCli(HOME, ['skip', 'p2/g.md']);
+  check('group with every file decided: nothing is suggested', review.memoryCandidates(HOME).length === 0);
+}
+
+{
+  // A full queue keeps candidates, writes no cap_refused rows, and they return later.
+  const HOME = newHome();
+  for (let i = 1; i <= 7; i++) writeMemory(HOME, `p${i}`, `m${i}.md`, { name: `rule number ${i} topic${i}`, description: `Distinct topic${i} guidance zz${i}`, type: 'feedback' }, NOW - i * DAY);
+  review.review({ home: HOME, session: 's', now: NOW });
+  const pending = store.readSuggestions(HOME).filter((s) => s.status === 'pending');
+  check('full queue: at most 5 pending', pending.length === 5, `${pending.length}`);
+  check('full queue: no cap_refused audit rows, only suggest rows', !store.readAudit(HOME).some((r) => r.action === 'cap_refused') && store.readAudit(HOME).filter((r) => r.action === 'suggest').length === 5);
+  review.review({ home: HOME, session: 's', now: NOW });
+  check('full queue: reviewing again still writes nothing', store.readAudit(HOME).length === 5 && store.readSuggestions(HOME).length === 5);
+  check('full queue: learn candidates still lists all 7 undecided files', /Undecided memory candidates \(7\)/.test(runCli(HOME, ['candidates']).out));
+  runCli(HOME, ['dismiss', 'L1']);
+  const more = review.review({ home: HOME, session: 's', now: NOW });
+  check('a freed slot takes the next candidate', more.length === 1 && store.readSuggestions(HOME).filter((s) => s.status === 'pending').length === 5, JSON.stringify(more.map((m) => m.key)));
+}
+
+// ---------------------------------------------------------------- candidates, promote, skip
+
+{
+  const HOME = newHome();
+  const f1 = writeMemory(HOME, 'p1', 'one.md', { name: 'Prefer small commits', description: 'Keep commits under a hundred lines', type: 'feedback' });
+  const f2 = writeMemory(HOME, 'p2', 'two.md', { name: 'Prefer small commits', description: 'Keep commits under a hundred lines', type: 'feedback' });
+  const f3 = writeMemory(HOME, 'p2', 'three.md', { name: 'Use plain language', description: 'Avoid jargon in summaries', type: 'user' });
+  const before = [f1, f2, f3].map((f) => fs.readFileSync(f, 'utf8'));
+  const cand = runCli(HOME, ['candidates']).out;
+  check('learn candidates lists undecided candidates with their files', cand.includes('Undecided memory candidates (2)') && cand.includes('p1/one.md') && cand.includes('p2/two.md') && cand.includes('p2/three.md') && cand.includes('(from 2 projects)'), cand);
+
+  const noAs = runCli(HOME, ['promote', 'p1/one.md']);
+  check('promote without --as is refused and changes nothing', noAs.code === 1 && /--as/.test(noAs.out) && store.readSuggestions(HOME).length === 0 && !fs.existsSync(store.learningPaths(HOME).rulesDir));
+  const unknown = runCli(HOME, ['promote', 'p1/missing.md', '--as', 'Do a thing.']);
+  check('promote of an unknown file is refused', unknown.code === 1 && /No user\/feedback memory file/.test(unknown.out));
+
+  const pr = runCli(HOME, ['promote', 'p1/one.md', 'p2/two.md', '--as', 'Keep commits under one hundred changed lines.']);
+  const ruleFile = path.join(HOME, '.claude', 'rules', 'user', 'learned-keep-commits-under-one-hundred-changed.md');
+  const rows = store.readSuggestions(HOME);
+  const item = store.readState(HOME).items['learned-keep-commits-under-one-hundred-changed'];
+  check('promote with several files: one approved suggestion covering all files, rule written', pr.code === 0 && fs.existsSync(ruleFile) && rows.length === 1 && rows[0].status === 'approved'
+    && rows[0].origin === 'promote' && rows[0].memory.length === 2 && rows[0].slug === item.slug, pr.out + JSON.stringify(rows));
+  check('promote: item carries targets, text and source_text; harness stays claude', item && JSON.stringify(item.targets) === '["claude","codex"]' && item.text === 'Keep commits under one hundred changed lines.'
+    && item.source_text === 'Keep commits under a hundred lines' && item.harness === 'claude' && item.kind === 'rule' && item.status === 'active', JSON.stringify(item));
+  const ruleText = fs.readFileSync(ruleFile, 'utf8');
+  const fm = reg.parseFrontmatter(ruleText) || {};
+  check('promoted rule file: marker, targets, final sentence, original quoted', fm.source === 'learning-loop' && fm.targets === '["claude","codex"]' && ruleText.includes('- Keep commits under one hundred changed lines.') && ruleText.includes('> Keep commits under a hundred lines') && ruleText.includes('# Learned rule: learned-keep-commits-under-one-hundred-changed'), JSON.stringify(fm));
+  const promoteAudit = store.readAudit(HOME).find((r) => r.action === 'promote');
+  check('promote is audited', promoteAudit && promoteAudit.after.path === ruleFile && promoteAudit.slug === item.slug);
+  check('promoted files are decided', review.memoryCandidates(HOME).length === 1 && !runCli(HOME, ['candidates']).out.includes('one.md'));
+  check('promoting an already approved file is refused', runCli(HOME, ['promote', 'p1/one.md', '--as', 'Again.']).code === 1);
+
+  const rb = runCli(HOME, ['rollback', promoteAudit.id]);
+  check('rollback of promote: rule archived, suggestion removed, files undecided again', rb.code === 0 && !fs.existsSync(ruleFile) && store.readSuggestions(HOME).length === 0 && !store.readState(HOME).items[item.slug] && review.memoryCandidates(HOME).length === 2, rb.out);
+
+  const sk = runCli(HOME, ['skip', 'p2/three.md', 'p1/one.md']);
+  const skipRow = store.readSuggestions(HOME)[0];
+  check('skip marks files dismissed, writes no rule', sk.code === 0 && skipRow.status === 'dismissed' && skipRow.origin === 'skip' && skipRow.memory.length === 2 && fs.readdirSync(store.learningPaths(HOME).rulesDir).length === 0, sk.out);
+  check('skipped files are never suggested', !review.memoryCandidates(HOME).some((c) => c.memory.some((m) => m.file === 'one.md' || m.file === 'three.md')));
+  const skipAudit = store.readAudit(HOME).find((r) => r.action === 'skip');
+  const rbSkip = runCli(HOME, ['rollback', skipAudit.id]);
+  check('rollback of skip: files undecided again', rbSkip.code === 0 && store.readSuggestions(HOME).length === 0 && review.memoryCandidates(HOME).length === 2, rbSkip.out);
+  check('memory files are never changed', [f1, f2, f3].every((f, i) => fs.readFileSync(f, 'utf8') === before[i]));
+  check('skip needs a file', runCli(HOME, ['skip']).code === 1);
+
+  // A file already queued must go through approve/dismiss.
+  review.review({ home: HOME, session: 's', now: NOW });
+  const blocked = runCli(HOME, ['promote', 'p2/three.md', '--as', 'Use plain language.']);
+  check('promote of a queued file points to approve/dismiss', blocked.code === 1 && /approve L\d/.test(blocked.out), blocked.out);
+}
+
+// ---------------------------------------------------------------- hook process + learned-skill use
+
+{
+  const HOME = newHome();
+  writeMemory(HOME, 'p1', 'one.md', { name: 'Prefer small commits', description: 'Keep commits under a hundred lines', type: 'feedback' });
+  store.writeAtomic(path.join(HOME, '.claude', 'skills', 'learned-a-then-b', 'SKILL.md'), '# s\n');
+  store.writeState(HOME, { items: { 'learned-a-then-b': { slug: 'learned-a-then-b', kind: 'skill', status: 'active', path: path.join(HOME, '.claude', 'skills', 'learned-a-then-b'), approved_at: new Date(NOW - 5 * DAY).toISOString(), last_used_at: null, harness: 'claude' } }, last_curate_at: null });
+  const transcript = path.join(ROOT, 't.jsonl');
+  fs.writeFileSync(transcript, [
+    JSON.stringify({ type: 'user', message: { role: 'user', content: 'Summarize the release notes' } }),
+    JSON.stringify({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'tool_use', id: 't1', name: 'Skill', input: { skill: 'learned-a-then-b' } }] } }),
+    JSON.stringify({ type: 'assistant', isSidechain: true, message: { role: 'assistant', content: [{ type: 'tool_use', id: 't2', name: 'Skill', input: { skill: 'learned-zzz' } }] } }),
+  ].join('\n') + '\n');
   const env = Object.assign({}, process.env, { HOME, USERPROFILE: HOME });
   const t0 = Date.now();
-  const r = cp.spawnSync('node', [REVIEW], { env, encoding: 'utf8', input: JSON.stringify({ hook_event_name: 'SessionEnd', session_id: 'sess-a', transcript_path: transcript, reason: 'prompt_input_exit' }) });
+  const r = cp.spawnSync('node', [REVIEW], { env, encoding: 'utf8', input: JSON.stringify({ hook_event_name: 'SessionEnd', session_id: 'sess-a', transcript_path: transcript }) });
   const ms = Date.now() - t0;
   check('learning-review.js exits 0 and prints nothing', r.status === 0 && r.stdout === '' && r.stderr === '', `stdout=${JSON.stringify(r.stdout)} stderr=${r.stderr}`);
   check('learning-review.js runs under 500 ms (process start included)', ms < 500, `${ms} ms`);
   const rows = store.readSuggestions(HOME);
-  check('rule suggestion queued from the correction', rows.length === 1 && rows[0].kind === 'rule' && rows[0].status === 'pending'
-    && rows[0].text === '표는 항상 한국어로 작성해줘, 영어 헤더 쓰지 마' && rows[0].context.id === 'executor' && rows[0].scope === 'global' && rows[0].session === 'sess-a', JSON.stringify(rows));
-  check('nothing written to rules/ or skills/ before approval',
-    !fs.existsSync(path.join(HOME, '.claude', 'rules')) && !fs.existsSync(path.join(HOME, '.claude', 'skills')));
+  check('hook queues the memory candidate', rows.length === 1 && rows[0].source === 'memory' && rows[0].session === 'sess-a' && rows[0].status === 'pending', JSON.stringify(rows));
+  check('hook records the use of a learned skill (main thread only)', store.readState(HOME).items['learned-a-then-b'].last_used_at !== null);
+  check('nothing written to rules/ or skills/ besides the fixture', !fs.existsSync(path.join(HOME, '.claude', 'rules')));
   const bad = cp.spawnSync('node', [REVIEW], { env, encoding: 'utf8', input: 'not json' });
   check('malformed payload -> silent exit 0', bad.status === 0 && bad.stdout === '');
   const missing = cp.spawnSync('node', [REVIEW], { env, encoding: 'utf8', input: JSON.stringify({ transcript_path: path.join(ROOT, 'nope.jsonl') }) });
   check('missing transcript -> silent exit 0', missing.status === 0 && missing.stdout === '');
 }
 
-// ---------------------------------------------------------------- workflow detection
+// ---------------------------------------------------------------- dedupe
 
-function ev(session, id, kind, verdict, daysAgo, minute, intent) {
-  return { ts: new Date(NOW - daysAgo * DAY + minute * 60000).toISOString(), harness: 'claude', session, kind, id, intent: intent || 'Debug', verdict, signal: 'reply', evidence: 'x' };
-}
-function chainSessions(n, daysAgo) {
-  const out = [];
-  for (let i = 0; i < n; i++) {
-    out.push(ev(`w${i}`, 'investigate', 'skill', 'accept', daysAgo || 1, 0));
-    out.push(ev(`w${i}`, 'debugger', 'agent', 'accept', daysAgo || 1, 1));
-  }
-  return out;
-}
-{
-  const three = review.workflowCandidates(chainSessions(3), NOW);
-  check('chain accepted in 3 sessions -> skill suggestion', three.length === 1 && three[0].name === 'learned-investigate-then-debugger'
-    && three[0].steps.map((s) => `${s.kind}:${s.id}`).join(',') === 'skill:investigate,agent:debugger'
-    && three[0].intents[0] === 'Debug' && three[0].evidence.length === 3, JSON.stringify(three));
-  check('chain accepted in 2 sessions -> nothing', review.workflowCandidates(chainSessions(2), NOW).length === 0);
-  check('sessions older than 30 days do not count', review.workflowCandidates([...chainSessions(2), ...chainSessions(1, 40).map((e) => Object.assign({}, e, { session: 'old' }))], NOW).length === 0);
-  const broken = chainSessions(3).flatMap((e) => (e.id === 'debugger' ? [ev(e.session, 'executor', 'agent', 'reject', 1, 0.5), e] : [e]));
-  check('a reject between the two breaks the chain', review.workflowCandidates(broken, NOW).length === 0);
-  const longer = [];
-  for (let i = 0; i < 3; i++) {
-    longer.push(ev(`x${i}`, 'investigate', 'skill', 'accept', 1, 0), ev(`x${i}`, 'debugger', 'agent', 'accept', 1, 1), ev(`x${i}`, 'test-engineer', 'agent', 'accept', 1, 2));
-  }
-  const l = review.workflowCandidates(longer, NOW);
-  check('sub-chains of a qualifying longer chain are dropped', l.length === 1 && l[0].steps.length === 3, JSON.stringify(l.map((c) => c.name)));
-  const otherHarness = chainSessions(3).map((e) => Object.assign({}, e, { harness: 'codex' }));
-  check('other harnesses’ events are not Claude workflows', review.workflowCandidates(otherHarness, NOW).length === 0);
-}
-
-// ---------------------------------------------------------------- dedupe + cap
+const skillCand = (a, b) => ({ kind: 'skill', name: `learned-${a}-then-${b}`, steps: [{ id: a, kind: 'skill' }, { id: b, kind: 'agent' }], intents: ['Debug'], evidence: ['w0', 'w1', 'w2'] });
 
 {
   const HOME = newHome();
@@ -203,14 +290,7 @@ function chainSessions(n, daysAgo) {
   runCli(HOME, ['dismiss', 'L1']);
   review.queueSuggestions(HOME, [rule("Don't use tables!")], NOW, 's3');
   check('dismissed key is never re-queued', store.readSuggestions(HOME).length === 1 && store.readSuggestions(HOME)[0].status === 'dismissed');
-  review.queueSuggestions(HOME, ['Always a', 'Always b', 'Always c', 'Always d', 'Always e', 'Always f', 'Always g'].map(rule), NOW, 's4');
-  const pending = store.readSuggestions(HOME).filter((s) => s.status === 'pending');
-  const refused = store.readAudit(HOME).filter((r) => r.action === 'cap_refused');
-  check('cap: at most 5 pending', pending.length === 5, `${pending.length}`);
-  check('cap: refusals audited as cap_refused', refused.length === 2 && refused.every((r) => r.key && r.reason), JSON.stringify(refused));
-  review.queueSuggestions(HOME, ['Always f', 'Always g'].map(rule), NOW, 's5');
-  check('cap: a key refused before is not re-audited', store.readAudit(HOME).filter((r) => r.action === 'cap_refused').length === 2);
-  check('every queued suggestion is audited', store.readAudit(HOME).filter((r) => r.action === 'suggest').length === 6);
+  check('every queued suggestion is audited', store.readAudit(HOME).filter((r) => r.action === 'suggest').length === 1);
 }
 
 // ---------------------------------------------------------------- approve rule + skill, registry
@@ -236,7 +316,7 @@ function chainSessions(n, daysAgo) {
   runCli(HOME, ['approve', 'L2']);
   check('Korean-only rule without --as gets a stable slug', fs.existsSync(path.join(HOME, '.claude', 'rules', 'user', 'learned-rule-l2.md')));
 
-  review.queueSuggestions(HOME, review.workflowCandidates(chainSessions(3), NOW), NOW, 's');
+  review.queueSuggestions(HOME, [skillCand('investigate', 'debugger')], NOW, 's');
   const b = runCli(HOME, ['approve', 'L3']);
   const skillFile = path.join(HOME, '.claude', 'skills', 'learned-investigate-then-debugger', 'SKILL.md');
   const skillText = fs.existsSync(skillFile) ? fs.readFileSync(skillFile, 'utf8') : '';
@@ -278,36 +358,36 @@ function chainSessions(n, daysAgo) {
 {
   const HOME = newHome();
   const rule = (text) => ({ kind: 'rule', text, context: null, scope: 'global', evidence: [] });
-  review.queueSuggestions(HOME, [rule('Always alpha'), rule('Always beta'), rule('Always gamma')], NOW, 's');
+  review.queueSuggestions(HOME, [skillCand('alpha', 'one'), skillCand('beta', 'one'), skillCand('gamma', 'one')], NOW, 's');
   runCli(HOME, ['approve', 'L1']);
   runCli(HOME, ['approve', 'L2']);
   runCli(HOME, ['approve', 'L3']);
   const slugs = Object.keys(store.readState(HOME).items).sort();
-  check('three rules approved', slugs.join(',') === 'learned-always-alpha,learned-always-beta,learned-always-gamma', slugs.join(','));
-  check('pin <slug>', runCli(HOME, ['pin', 'learned-always-gamma']).code === 0 && store.readState(HOME).items['learned-always-gamma'].pinned === true);
+  check('three skills approved', slugs.join(',') === 'learned-alpha-then-one,learned-beta-then-one,learned-gamma-then-one', slugs.join(','));
+  check('pin <slug>', runCli(HOME, ['pin', 'learned-gamma-then-one']).code === 0 && store.readState(HOME).items['learned-gamma-then-one'].pinned === true);
 
   const dry = runCli(HOME, ['curate', '--dry-run'], NOW + 31 * DAY);
-  check('curate --dry-run reports but changes nothing', /Would change/.test(dry.out) && store.readState(HOME).items['learned-always-alpha'].status === 'active', dry.out);
-  // A recorded use (the same correction again) keeps beta fresh.
+  check('curate --dry-run reports but changes nothing', /Would change/.test(dry.out) && store.readState(HOME).items['learned-alpha-then-one'].status === 'active', dry.out);
+  // A recorded use keeps beta fresh.
   const beta = store.readState(HOME);
-  store.writeState(HOME, Object.assign({}, beta, { items: Object.assign({}, beta.items, { 'learned-always-beta': Object.assign({}, beta.items['learned-always-beta'], { last_used_at: new Date(NOW + 20 * DAY).toISOString() }) }) }));
+  store.writeState(HOME, Object.assign({}, beta, { items: Object.assign({}, beta.items, { 'learned-beta-then-one': Object.assign({}, beta.items['learned-beta-then-one'], { last_used_at: new Date(NOW + 20 * DAY).toISOString() }) }) }));
   runCli(HOME, ['curate'], NOW + 31 * DAY);
   let st = store.readState(HOME).items;
-  check('curate: 31 days unused -> stale', st['learned-always-alpha'].status === 'stale');
-  check('curate: recently used -> stays active', st['learned-always-beta'].status === 'active');
-  check('curate: pinned -> exempt', st['learned-always-gamma'].status === 'active');
+  check('curate: 31 days unused -> stale', st['learned-alpha-then-one'].status === 'stale');
+  check('curate: recently used -> stays active', st['learned-beta-then-one'].status === 'active');
+  check('curate: pinned -> exempt', st['learned-gamma-then-one'].status === 'active');
 
-  const alphaPath = st['learned-always-alpha'].path;
+  const alphaPath = st['learned-alpha-then-one'].path;
   const out100 = runCli(HOME, ['curate'], NOW + 100 * DAY);
   st = store.readState(HOME).items;
-  check('curate: 100 days unused -> archived (moved, not deleted)', st['learned-always-alpha'].status === 'archived' && !fs.existsSync(alphaPath)
-    && fs.existsSync(st['learned-always-alpha'].archived_path) && st['learned-always-alpha'].archived_path.startsWith(store.learningPaths(HOME).archive), out100.out);
-  check('curate: pinned still exempt at 100 days', st['learned-always-gamma'].status === 'active' && fs.existsSync(st['learned-always-gamma'].path));
+  check('curate: 100 days unused -> archived (moved, not deleted)', st['learned-alpha-then-one'].status === 'archived' && !fs.existsSync(alphaPath)
+    && fs.existsSync(st['learned-alpha-then-one'].archived_path) && st['learned-alpha-then-one'].archived_path.startsWith(store.learningPaths(HOME).archive), out100.out);
+  check('curate: pinned still exempt at 100 days', st['learned-gamma-then-one'].status === 'active' && fs.existsSync(st['learned-gamma-then-one'].path));
 
-  const archiveRow = store.readAudit(HOME).filter((r) => r.action === 'archive' && r.slug === 'learned-always-alpha').pop();
+  const archiveRow = store.readAudit(HOME).filter((r) => r.action === 'archive' && r.slug === 'learned-alpha-then-one').pop();
   const rb = runCli(HOME, ['rollback', archiveRow.id], NOW + 100 * DAY);
   st = store.readState(HOME).items;
-  check('rollback archive -> file back in place, status restored', rb.code === 0 && fs.existsSync(alphaPath) && st['learned-always-alpha'].status === 'stale', rb.out);
+  check('rollback archive -> file back in place, status restored', rb.code === 0 && fs.existsSync(alphaPath) && st['learned-alpha-then-one'].status === 'stale', rb.out);
   check('rolling back the same mutation twice is refused', runCli(HOME, ['rollback', archiveRow.id]).code === 1);
   const refusedRow = { id: 'nope' };
   check('unknown audit id is refused', runCli(HOME, ['rollback', refusedRow.id]).code === 1);
@@ -315,18 +395,18 @@ function chainSessions(n, daysAgo) {
   const approveRow = store.readAudit(HOME).find((r) => r.action === 'approve' && r.suggestion === 'L2');
   const betaPath = approveRow.after.path;
   const blocked = runCli(HOME, ['rollback', approveRow.id]);
-  const staleRow = store.readAudit(HOME).find((r) => r.action === 'stale' && r.slug === 'learned-always-beta');
+  const staleRow = store.readAudit(HOME).find((r) => r.action === 'stale' && r.slug === 'learned-beta-then-one');
   check('rollback is last-in-first-out per item: a later mutation must go first', blocked.code === 1 && blocked.out.includes(`roll back ${staleRow.id}`) && fs.existsSync(betaPath), blocked.out);
-  check('rollback stale -> active', runCli(HOME, ['rollback', staleRow.id]).code === 0 && store.readState(HOME).items['learned-always-beta'].status === 'active');
+  check('rollback stale -> active', runCli(HOME, ['rollback', staleRow.id]).code === 0 && store.readState(HOME).items['learned-beta-then-one'].status === 'active');
   const rb2 = runCli(HOME, ['rollback', approveRow.id]);
-  check('rollback approve -> file moved to the archive, suggestion pending again', rb2.code === 0 && !fs.existsSync(betaPath)
-    && !store.readState(HOME).items['learned-always-beta'] && store.readSuggestions(HOME).find((s) => s.id === 'L2').status === 'pending', rb2.out);
-  const archived = fs.readdirSync(store.learningPaths(HOME).archive, { recursive: true }).filter((f) => String(f).endsWith('learned-always-beta.md'));
+  check('rollback approve -> skill moved to the archive, suggestion pending again', rb2.code === 0 && !fs.existsSync(betaPath)
+    && !store.readState(HOME).items['learned-beta-then-one'] && store.readSuggestions(HOME).find((s) => s.id === 'L2').status === 'pending', rb2.out);
+  const archived = fs.readdirSync(store.learningPaths(HOME).archive, { recursive: true }).filter((f) => String(f).endsWith('learned-beta-then-one'));
   check('rolled-back approval kept in learned-archive/', archived.length === 1);
 
   const pinRow = store.readAudit(HOME).find((r) => r.action === 'pin');
   runCli(HOME, ['rollback', pinRow.id]);
-  check('rollback pin -> unpinned', store.readState(HOME).items['learned-always-gamma'].pinned === false);
+  check('rollback pin -> unpinned', store.readState(HOME).items['learned-gamma-then-one'].pinned === false);
 
   review.queueSuggestions(HOME, [rule('Always delta')], NOW, 's');
   const dismissOut = runCli(HOME, ['dismiss', 'L4']).out;
@@ -339,23 +419,172 @@ function chainSessions(n, daysAgo) {
 }
 
 {
-  // An archived item keeps its slug: a later approval with the same wording
-  // gets its own slug, and rolling back the old approval never touches it.
+  // An archived item keeps its slug: a later approval with the same name gets
+  // its own slug, and rolling back the old approval never touches it.
   const HOME = newHome();
-  const rule = (text) => ({ kind: 'rule', text, context: null, scope: 'global', evidence: [] });
-  review.queueSuggestions(HOME, [rule('Always zeta')], NOW, 's');
+  review.queueSuggestions(HOME, [skillCand('zeta', 'one')], NOW, 's');
   runCli(HOME, ['approve', 'L1']);
   runCli(HOME, ['curate'], NOW + 100 * DAY);
-  review.queueSuggestions(HOME, [rule('Always zeta!!')], NOW, 's');
-  const second = store.readSuggestions(HOME).find((s) => s.id === 'L2');
-  check('an approved key stays deduped after its item is archived', !second);
-  review.queueSuggestions(HOME, [rule('Always zeta, please')], NOW, 's');
-  runCli(HOME, ['approve', 'L2', '--as', 'Always zeta']);
+  review.queueSuggestions(HOME, [skillCand('zeta', 'one')], NOW, 's');
+  check('an approved key stays deduped after its item is archived', !store.readSuggestions(HOME).find((x) => x.id === 'L2'));
+  review.queueSuggestions(HOME, [Object.assign(skillCand('zeta', 'one'), { steps: [{ id: 'zeta', kind: 'skill' }, { id: 'two', kind: 'agent' }] })], NOW, 's');
+  runCli(HOME, ['approve', 'L2']);
   const items = store.readState(HOME).items;
-  check('slug held by an archived item is not reused', items['learned-always-zeta'].status === 'archived' && items['learned-always-zeta-2'] && items['learned-always-zeta-2'].status === 'active', Object.keys(items).join(','));
+  check('slug held by an archived item is not reused', items['learned-zeta-then-one'].status === 'archived' && items['learned-zeta-then-one-2'] && items['learned-zeta-then-one-2'].status === 'active', Object.keys(items).join(','));
   const firstApprove = store.readAudit(HOME).find((r) => r.action === 'approve' && r.suggestion === 'L1');
   const r = runCli(HOME, ['rollback', firstApprove.id]);
-  check('rolling back the old approval leaves the newer item alone', r.code === 1 && fs.existsSync(items['learned-always-zeta-2'].path) && store.readState(HOME).items['learned-always-zeta-2'].status === 'active', r.out);
+  check('rolling back the old approval leaves the newer item alone', r.code === 1 && fs.existsSync(items['learned-zeta-then-one-2'].path) && store.readState(HOME).items['learned-zeta-then-one-2'].status === 'active', r.out);
+}
+
+// ---------------------------------------------------------------- rules never age
+
+{
+  const HOME = newHome();
+  review.queueSuggestions(HOME, [{ kind: 'rule', text: 'Keep answers short', context: null, scope: 'global', evidence: [] }, skillCand('eta', 'one')], NOW, 's');
+  runCli(HOME, ['approve', 'L1']);
+  runCli(HOME, ['approve', 'L2']);
+  const ruleSlug = 'learned-keep-answers-short';
+  const out = runCli(HOME, ['curate'], NOW + 400 * DAY);
+  const st = store.readState(HOME).items;
+  check('rules never become stale or archived, however long unused', st[ruleSlug].status === 'active' && fs.existsSync(st[ruleSlug].path), out.out);
+  check('skills still age: archived after 90 days', st['learned-eta-then-one'].status === 'archived', out.out);
+  const state = store.readState(HOME);
+  store.writeState(HOME, Object.assign({}, state, { items: Object.assign({}, state.items, { [ruleSlug]: Object.assign({}, state.items[ruleSlug], { status: 'stale' }) }) }));
+  const dry = runCli(HOME, ['curate', '--dry-run'], NOW + 400 * DAY);
+  check('curate --dry-run reports a stale rule going back to active', /learned-keep-answers-short: stale -> active/.test(dry.out) && store.readState(HOME).items[ruleSlug].status === 'stale', dry.out);
+  runCli(HOME, ['curate'], NOW + 400 * DAY);
+  check('a stale rule becomes active again', store.readState(HOME).items[ruleSlug].status === 'active');
+  const row = store.readAudit(HOME).filter((r) => r.action === 'reactivate' && r.slug === ruleSlug).pop();
+  check('reactivation is audited', !!row && row.before.status === 'stale' && row.after.status === 'active');
+}
+
+// ---------------------------------------------------------------- shared rules
+
+const SHARED_SLUG = 'learned-reply-briefly';
+function codexItem(HOME, extra) {
+  const state = store.readState(HOME);
+  const item = Object.assign({ slug: SHARED_SLUG, kind: 'rule', status: 'active', pinned: false, path: path.join(HOME, '.codex', 'rules', `${SHARED_SLUG}.md`), suggestion: 'C1', approved_at: '2026-12-01T00:00:00.000Z', last_used_at: null, harness: 'codex', targets: ['claude', 'codex'], text: 'Reply briefly.', source_text: 'Keep replies short' }, extra);
+  store.writeState(HOME, Object.assign({}, state, { items: Object.assign({}, state.items, { [item.slug]: item }) }));
+  return item;
+}
+const mirror = (HOME) => path.join(HOME, '.claude', 'rules', 'user', `${SHARED_SLUG}.md`);
+
+{
+  const HOME = newHome();
+  review.queueSuggestions(HOME, [{ kind: 'rule', text: '항상 존댓말로 답해줘', context: null, scope: 'global', evidence: [] }], NOW, 's');
+  runCli(HOME, ['approve', 'L1', '--as', 'Answer politely.']);
+  const it = Object.values(store.readState(HOME).items)[0];
+  check('approved rule: targets, text, source_text; harness stays claude', JSON.stringify(it.targets) === '["claude","codex"]' && it.text === 'Answer politely.' && it.source_text === '항상 존댓말로 답해줘' && it.harness === 'claude', JSON.stringify(it));
+  review.queueSuggestions(HOME, [skillCand('theta', 'one')], NOW, 's');
+  runCli(HOME, ['approve', 'L2']);
+  const sk = store.readState(HOME).items['learned-theta-then-one'];
+  check('an approved skill is not shared', sk && !('targets' in sk) && !('text' in sk));
+  review.queueSuggestions(HOME, [{ kind: 'rule', text: 'Plain wording only', context: null, scope: 'global', evidence: [] }], NOW, 's');
+  runCli(HOME, ['approve', 'L3']);
+  const plain = store.readState(HOME).items['learned-plain-wording-only'];
+  check('approve without --as: text = source_text = the description', plain.text === 'Plain wording only' && plain.source_text === 'Plain wording only');
+}
+
+{
+  const HOME = newHome();
+  codexItem(HOME);
+  codexItem(HOME, { slug: 'learned-legacy-rule', suggestion: 'C2', targets: undefined, text: 'Never shared.', path: path.join(HOME, '.codex', 'rules', 'learned-legacy-rule.md') });
+  const s1 = runCli(HOME, ['sync']);
+  check('sync creates our copy of a rule the other harness approved', fs.existsSync(mirror(HOME)) && /created/.test(s1.out), s1.out);
+  const text = fs.readFileSync(mirror(HOME), 'utf8');
+  const fm = reg.parseFrontmatter(text) || {};
+  check('mirrored copy: marker, targets, final sentence and original quoted', fm.source === 'learning-loop' && fm.targets === '["claude","codex"]' && fm.date === '2026-12-01' && text.includes('# Learned rule: learned-reply-briefly') && text.includes('- Reply briefly.') && text.includes('> Keep replies short'), text);
+  check('an item without targets is never synced', !fs.existsSync(path.join(HOME, '.claude', 'rules', 'user', 'learned-legacy-rule.md')));
+  check('sync is idempotent', runCli(HOME, ['sync']).out === 'Shared rules are in sync.\n' && fs.readFileSync(mirror(HOME), 'utf8') === text);
+
+  fs.writeFileSync(mirror(HOME), text.replace('- Reply briefly.', '- edited by accident'));
+  const s2 = runCli(HOME, ['sync']);
+  check('sync repairs a copy that drifted', /repaired/.test(s2.out) && fs.readFileSync(mirror(HOME), 'utf8') === text, s2.out);
+  fs.rmSync(mirror(HOME));
+  runCli(HOME, ['sync']);
+  check('sync recreates a deleted copy', fs.readFileSync(mirror(HOME), 'utf8') === text);
+  check('sync is audited, and a sync row is not rollback-able', store.readAudit(HOME).some((r) => r.action === 'sync' && r.slug === SHARED_SLUG) && runCli(HOME, ['rollback', store.readAudit(HOME).find((r) => r.action === 'sync').id]).code === 1);
+
+  const listOut = runCli(HOME, ['list']).out;
+  check('list shows a shared item from the other harness, once, and not the unshared one', listOut.includes(SHARED_SLUG) && listOut.includes('shared (codex)') && !listOut.includes('learned-legacy-rule') && listOut.includes('1/20 live'), listOut);
+  check('pin works on a shared item from the other harness', runCli(HOME, ['pin', SHARED_SLUG]).code === 0 && store.readState(HOME).items[SHARED_SLUG].pinned === true);
+  const pinRow = store.readAudit(HOME).find((r) => r.action === 'pin');
+  check('rollback of a pin on a shared item', runCli(HOME, ['rollback', pinRow.id]).code === 0 && store.readState(HOME).items[SHARED_SLUG].pinned === false);
+  check('unpin works on a shared item from the other harness', runCli(HOME, ['pin', SHARED_SLUG]).code === 0 && runCli(HOME, ['unpin', SHARED_SLUG]).code === 0 && store.readState(HOME).items[SHARED_SLUG].pinned === false);
+
+  // The other harness archives the item: our copy goes to the learned archive.
+  codexItem(HOME, { status: 'archived', archived_path: '/elsewhere' });
+  const s3 = runCli(HOME, ['sync']);
+  check('sync moves our copy to the archive when the other harness archived the item', !fs.existsSync(mirror(HOME)) && /archived/.test(s3.out)
+    && fs.readdirSync(store.learningPaths(HOME).archive, { recursive: true }).some((f) => String(f).endsWith(`${SHARED_SLUG}.md`)), s3.out);
+  codexItem(HOME, { status: 'stale' });
+  runCli(HOME, ['sync']);
+  check('a stale shared rule is mirrored again', fs.existsSync(mirror(HOME)));
+  const cur = runCli(HOME, ['curate'], NOW + 200 * DAY);
+  check('curate sets a stale shared rule back to active', store.readState(HOME).items[SHARED_SLUG].status === 'active', cur.out);
+
+  // The other harness rolled the approval back: the item is gone from the state.
+  const state = store.readState(HOME);
+  const items = Object.assign({}, state.items);
+  delete items[SHARED_SLUG];
+  store.writeState(HOME, Object.assign({}, state, { items }));
+  runCli(HOME, ['sync']);
+  check('sync moves our copy to the archive when the other harness rolled the item back', !fs.existsSync(mirror(HOME)));
+}
+
+{
+  // A user's own file with the same name is never touched.
+  const HOME = newHome();
+  codexItem(HOME);
+  const mine = '# my own notes\n\nKeep this exactly.\n';
+  store.writeAtomic(mirror(HOME), mine);
+  runCli(HOME, ['sync']);
+  check('sync leaves a user-written file with the same name alone', fs.readFileSync(mirror(HOME), 'utf8') === mine);
+  codexItem(HOME, { status: 'archived', archived_path: '/elsewhere' });
+  runCli(HOME, ['sync']);
+  check('... also when the item is archived', fs.readFileSync(mirror(HOME), 'utf8') === mine);
+  const state = store.readState(HOME);
+  const items = Object.assign({}, state.items);
+  delete items[SHARED_SLUG];
+  store.writeState(HOME, Object.assign({}, state, { items }));
+  runCli(HOME, ['sync']);
+  check('... and when the item is gone', fs.readFileSync(mirror(HOME), 'utf8') === mine);
+  const lookalike = '---\nsource: learning-loop\n---\n\n# Learned rule: learned-other-slug\n\nOld approval without targets.\n';
+  const lookFile = path.join(HOME, '.claude', 'rules', 'user', 'learned-other-slug.md');
+  store.writeAtomic(lookFile, lookalike);
+  runCli(HOME, ['sync']);
+  check('an unshared learned rule (no targets) is not archived by sync', fs.readFileSync(lookFile, 'utf8') === lookalike);
+  fs.writeFileSync(store.learningPaths(HOME).items, '{ not json');
+  const marked = path.join(HOME, '.claude', 'rules', 'user', 'learned-shared-x.md');
+  store.writeAtomic(marked, '---\nsource: learning-loop\ntargets: ["claude","codex"]\n---\n\n# Learned rule: learned-shared-x\n');
+  runCli(HOME, ['sync']);
+  check('an unreadable state file never archives anything', fs.existsSync(marked));
+}
+
+{
+  // Rollback of an approval the other harness made: our copy is archived, theirs is left to them.
+  const HOME = newHome();
+  const item = codexItem(HOME);
+  runCli(HOME, ['sync']);
+  store.audit(HOME, NOW, 'approve', { suggestion: 'C1', slug: SHARED_SLUG, before: { status: 'pending', path: null }, after: { status: 'active', path: item.path } });
+  const rb = runCli(HOME, ['rollback', store.readAudit(HOME).find((r) => r.action === 'approve').id]);
+  check('rollback works on a shared item the other harness approved', rb.code === 0 && !fs.existsSync(mirror(HOME)) && !store.readState(HOME).items[SHARED_SLUG], rb.out);
+}
+
+{
+  // One item counts once against the cap, whichever harness approved it.
+  const HOME = newHome();
+  for (let i = 0; i < 19; i++) {
+    const p = path.join(HOME, '.claude', 'rules', 'user', `learned-r${i}.md`);
+    store.writeAtomic(p, '# r\n');
+    const state = store.readState(HOME);
+    store.writeState(HOME, Object.assign({}, state, { items: Object.assign({}, state.items, { [`learned-r${i}`]: { slug: `learned-r${i}`, kind: 'rule', status: 'active', path: p, approved_at: new Date(NOW).toISOString(), harness: 'claude' } }) }));
+  }
+  codexItem(HOME);
+  runCli(HOME, ['sync']);
+  check('a shared item from the other harness counts once toward the 20', store.liveItems(store.readState(HOME), HOME).length === 20);
+  review.queueSuggestions(HOME, [{ kind: 'rule', text: 'One too many', context: null, scope: 'global', evidence: [] }], NOW, 's');
+  check('approving beyond the cap is refused', runCli(HOME, ['approve', 'L1']).code === 1);
 }
 
 // ---------------------------------------------------------------- SessionStart surfacing

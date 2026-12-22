@@ -201,8 +201,9 @@ if [ -d "$_rules_dir" ]; then
   fi
 fi
 
-# 9. Learning loop: weekly silent curate of learned rules/skills, and at most
-# two pending suggestions (learning-review.js queues them at SessionEnd).
+# 9. Learning loop: mirror shared rules approved by the other harness, weekly
+# silent curate of learned skills, and at most two pending rule suggestions
+# (learning-review.js queues them from project memory at SessionEnd).
 _learn_msg=$(node "$(dirname "$0")/persona-rule.js" learn session-start 2>/dev/null)
 
 # 10. Version Freshness Check (once per day, non-blocking)
