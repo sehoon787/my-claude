@@ -10,7 +10,6 @@ Thank you for contributing. This guide covers how to author agents and skills, m
 agents/
   core/                   # Self-owned (boss.md, academic-english-editor.md, agent-teams-reference.md)
   omo/                    # Self-owned OMO agents — always loaded
-  vendored/               # Snapshotted third-party agents (attribution in-file)
 upstream/                 # Git submodules (5 upstream sources)
   ecc/                    # everything-claude-code (skills + rules)
   omc/                    # oh-my-claudecode (agents + skills)
@@ -27,15 +26,14 @@ scripts/
 
 **Load Model**
 
-Every agent is always loaded — there are no on-demand packs. 33 agents install in total.
+Every agent is always loaded — there are no on-demand packs. 30 agents install in total.
 
 | Source | Paths | Count |
 |--------|-------|------:|
 | Self-owned | `agents/core/` (boss, academic-english-editor), `agents/omo/` | 11 |
 | Upstream | `upstream/omc/agents/` | 19 |
-| Vendored | `agents/vendored/` | 3 |
 
-Skills and rules are not loaded wholesale from upstream: only names listed in `scripts/skill-allowlists.sh` are copied (107 skills, 9 rule sets). Adding a skill to the stack means adding its name there.
+Skills and rules are not loaded wholesale from upstream: only names listed in `scripts/skill-allowlists.sh` are copied (50 skills, 9 rule sets). Adding a skill to the stack means adding its name there.
 
 ---
 
@@ -81,7 +79,7 @@ model: claude-sonnet-5-6
 |--------|---------|
 | `xhigh` | Meta-orchestration and deep advisory work (Boss, Oracle, Prometheus) |
 | `high` | Sub-orchestrators and planning agents (Sisyphus, Hephaestus, Atlas, Metis, Momus) |
-| `medium` | Focused workers (Librarian, Multimodal-Looker, vendored engineering agents) |
+| `medium` | Focused workers (Librarian, Multimodal-Looker) |
 | `low` | Mechanical, well-specified tasks |
 
 The top two tiers are model-gated: `xhigh` and `max` require an opus-class model. `xhigh` is Fable's supported ceiling, and `max` silently falls back on anything that is not opus-class — so do not set `max` on a Fable agent expecting it to take effect.
@@ -93,7 +91,6 @@ Skills may declare `effort` too, but with a caveat: a skill's effort overrides t
 ### File Location
 
 - Core/infrastructure agents: `agents/core/` or `agents/omo/`
-- Third-party agents kept without a submodule: `agents/vendored/{name}.md`, with an attribution comment naming the upstream repo, its license, and the snapshot date
 - File name must match the `name` field: `security-reviewer.md` for `name: security-reviewer`
 
 ### Body Structure

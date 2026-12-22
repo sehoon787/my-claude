@@ -567,7 +567,7 @@ omc_plugin_enabled() {
 # ── 1. Plugin files (agents, skills, rules) ──
 echo "[1/6] Installing plugin files..."
 # Tiered agent structure:
-#   ~/.claude/agents/      → core only (always loaded): core + omc + omo + vendored
+#   ~/.claude/agents/      → core only (always loaded): core + omc + omo
 #   ~/.claude/docs/nexus/  → reference material (never parsed as agents)
 mkdir -p "$HOME/.claude/agents" "$HOME/.claude/skills" "$HOME/.claude/rules"
 
@@ -689,10 +689,6 @@ fi
 # docs/nexus — reference material (never parsed as agents)
 cp "$SCRIPT_DIR/agents/core/agent-teams-reference.md" "$HOME/.claude/docs/nexus/"
 echo "docs/nexus/agent-teams-reference.md" >> "$MANIFEST_TMP"
-
-# ── 1b. Vendored third-party agents (kept in-tree, always loaded) ──
-cp "$SCRIPT_DIR"/agents/vendored/*.md "$HOME/.claude/agents/"
-for f in "$SCRIPT_DIR"/agents/vendored/*.md; do [ -f "$f" ] && echo "agents/$(basename "$f")" >> "$MANIFEST_TMP"; done
 
 # ── 1c. ECC upstream ──
 # From the pinned submodule only. Claude Code has no `claude plugin add`, and a

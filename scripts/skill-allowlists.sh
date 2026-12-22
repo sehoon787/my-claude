@@ -31,67 +31,20 @@
 #                               e2e) — 18 skill descriptions that every
 #                               non-frontend session would otherwise pay for.
 ECC_SKILL_ALLOWLIST="
-agent-architecture-audit
-agent-harness-construction
-agent-introspection-debugging
-agent-self-evaluation
 ai-regression-testing
-api-connector-builder
 api-design
 architecture-decision-records
-backend-patterns
-benchmark-optimization-loop
 click-path-audit
 code-tour
 codebase-onboarding
 coding-standards
-content-hash-cache-pattern
 context-budget
-continuous-learning-v2
-cost-aware-llm-pipeline
-database-migrations
 deep-research
-deployment-patterns
-django-celery
-django-patterns
-django-security
-django-tdd
-django-verification
-docker-patterns
 documentation-lookup
-error-handling
-eval-harness
 exa-search
-fastapi-patterns
-generating-python-installer
-github-ops
 hexagonal-architecture
-inherit-legacy-style
-iterative-retrieval
-java-coding-standards
-jpa-patterns
-kotlin-coroutines-flows
-kotlin-exposed-patterns
-kotlin-ktor-patterns
-kotlin-patterns
-kotlin-testing
-kubernetes-patterns
-latency-critical-systems
-mcp-server-patterns
-mysql-patterns
-postgres-patterns
-prisma-patterns
 prompt-optimizer
-python-patterns
-python-testing
-redis-patterns
-regex-vs-llm-structured-text
-repo-scan
 security-scan
-springboot-patterns
-springboot-security
-springboot-tdd
-springboot-verification
 "
 
 # ── ECC optional lane: web / frontend ──
@@ -155,28 +108,19 @@ security.md
 "
 
 # ── gstack skills ──
-# The 25 skills Boss P0 routing depends on. The gstack root SKILL.md
+# The 15 skills Boss P0 routing depends on. The gstack root SKILL.md
 # (meta-router) is installed separately by install.sh and is not listed here.
 GSTACK_SKILL_ALLOWLIST="
-autoplan
-benchmark
 browse
 canary
 careful
-design-consultation
-design-review
 document-release
 freeze
 guard
 land-and-deploy
-office-hours
-plan-ceo-review
-plan-design-review
-plan-devex-review
 plan-eng-review
 qa
 qa-only
-retro
 review
 setup-browser-cookies
 setup-deploy

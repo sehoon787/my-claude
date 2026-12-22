@@ -64,7 +64,6 @@ fi
 skills_core="$(ls skills/core)"
 agents_core="$(ls agents/core | grep -v '^agent-teams-reference\.md$')"
 agents_omo="$(ls agents/omo)"
-agents_vendored="$(ls agents/vendored)"
 
 # echo with unquoted expansion re-splits every newline- or space-separated
 # source list into one clean space-joined string (same idiom install.sh uses
@@ -77,7 +76,7 @@ agents_vendored="$(ls agents/vendored)"
 INSTALLABLE="$(echo $ECC_SKILL_ALLOWLIST $ECC_SKILL_OPTIONAL_WEB $GSTACK_SKILL_ALLOWLIST \
   $OMC_PLUGIN_SKILL_NAMES $ARCHIFY_SKILL_NAME \
   $skills_core gstack $superpowers pdf docx pptx xlsx doc-coauthoring \
-  $agents_core $agents_omo $agents_vendored $omc_agents | sed 's/\.md//g')"
+  $agents_core $agents_omo $omc_agents | sed 's/\.md//g')"
 
 # ── known-cut names: skills/agents removed in earlier dependency-graph
 # reconciliation passes. Referencing one of these is always dangling. ──

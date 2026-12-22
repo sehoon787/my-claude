@@ -11,7 +11,7 @@ const ROOT = path.resolve(__dirname, '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8').replace(/\r\n/g, '\n');
 
 // sha256 of the Phase 1 block as phaseBlock() returns it.
-const PHASE1_SHA256 = '264e339acc630da491b0242dc92546df303552ffc203d072ae919e3f2410cb82';
+const PHASE1_SHA256 = 'bc531a824c755dfddb104b07472d458eec438252053379ef81be3d6e5e4b04d3';
 // Boss's Phase 1 bullets, also byte-identical in my-codex's codex-agents/core/boss.toml.
 const BOSS_PHASE1_BULLETS = [
   '- Recall: search `.briefing/decisions/`, `.briefing/learnings/` and `.briefing/plans/` for related notes.',
@@ -19,7 +19,7 @@ const BOSS_PHASE1_BULLETS = [
   '- Plan: `writing-plans` saves a task plan to `.briefing/plans/YYYY-MM-DD-<topic>.md` and asks no review or execution question.',
   '- Plan review: `momus`, at most two rounds; the verdict is appended to the plan.',
   '- Approval gate: exactly one AskUserQuestion (approve / revise / stop); Phase 2 starts only on approve, unless the user already said the design is done.',
-  '- `/plan-ceo-review`, `/plan-eng-review` and `/autoplan` are optional extra reviews, run only on request.',
+  '- `/plan-eng-review` is an optional extra review, run only on request.',
 ];
 // What Phase 3 reloads, in lookup order: plan file, gstack design doc, original request.
 const PHASE3_ORDER = ['.briefing/plans/', '~/.gstack/projects/', 'the original request'];

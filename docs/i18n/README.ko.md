@@ -9,8 +9,8 @@
 # my-claude
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
-![Agents](https://img.shields.io/badge/agents-33-blue)
-![Skills](https://img.shields.io/badge/skills-106-purple)
+![Agents](https://img.shields.io/badge/agents-30-blue)
+![Skills](https://img.shields.io/badge/skills-50-purple)
 ![Rules](https://img.shields.io/badge/rules-48-orange)
 ![MCP Servers](https://img.shields.io/badge/MCP-3-green)
 ![Hooks](https://img.shields.io/badge/hooks-13-red)
@@ -18,7 +18,7 @@
 ![Workflows](https://img.shields.io/badge/workflows-2-blueviolet)
 
 **Claude Code를 위한 올인원 에이전트 하네스.**
-**플러그인 하나로 엄선된 33개 에이전트가 준비됩니다.**
+**플러그인 하나로 엄선된 30개 에이전트가 준비됩니다.**
 
 Boss가 런타임에 모든 에이전트, 스킬, MCP 도구를 자동으로 탐색하고,<br>
 작업을 적합한 전문가에게 라우팅합니다. 설정 파일도, 보일러플레이트도 없습니다.
@@ -79,19 +79,18 @@ MIT 라이선스 업스트림 5개는 명시적인 SHA에 고정한 git 서브�
 | 1 | <img src="https://github.com/Yeachan-Heo.png?size=32" width="20" height="20" align="center"/> **[oh-my-claudecode](https://github.com/Yeachan-Heo/oh-my-claudecode)** (OMC) — Yeachan Heo | 역할별로 작업을 나누는 전문가 에이전트 19개(architect, debugger, code reviewer, security reviewer, …)와 autopilot·ralph·team을 포함한 오케스트레이션 스킬 16개. `autopilot:` 같은 매직 키워드가 자동 병렬 실행을 켭니다. | 서브모듈 `upstream/omc`, SHA 고정(「번들된 업스트림 버전」 참조). `install.sh`는 서브모듈 `package.json`에 적힌 버전의 `oh-my-claude-sisyphus`를 설치하고, 그 버전이 아직 npm에 없으면 그보다 낮은 버전 중 가장 최근에 배포된 버전을 설치합니다. `@latest`는 쓰지 않으며, 이미 설치된 `oh-my-claudecode@omc` 플러그인은 업데이트하지 않습니다. |
 | 2 | <img src="https://github.com/code-yeongyu.png?size=32" width="20" height="20" align="center"/> **[oh-my-openagent](https://github.com/code-yeongyu/oh-my-openagent)** (omo) — code-yeongyu | 8개 제공자(Claude, GPT, Gemini, …)에 카테고리별로 라우팅하고 `claude-code-agent-loader`, `claude-code-plugin-loader`로 Claude Code에 연결하는 멀티 플랫폼 하네스. 그 에이전트 9개(Sisyphus, Atlas, Oracle, …)를 독립 `.md` 파일로 이식했습니다. | 서브모듈이 아닙니다. 에이전트 9개는 `agents/omo/`에 있고, `install.sh`가 `omo` CLI를 위해 `npm i -g oh-my-opencode@3.17.3`를 실행합니다. |
 | 3 | <img src="https://github.com/forrestchang.png?size=32" width="20" height="20" align="center"/> **[andrej-karpathy-skills](https://github.com/forrestchang/andrej-karpathy-skills)** — forrestchang | AI 코딩 행동 가이드라인 4가지 — Think Before Coding, Simplicity First, Surgical Changes, Goal-Driven Execution — 가 항상 활성화됩니다. | `install.sh`가 고정 SHA `aa4467f`의 `CLAUDE.md`를 curl로 받아 체크섬을 검증한 뒤 `~/.claude/CLAUDE.md`에 덧붙입니다. 코드는 가져오지 않습니다. |
-| 4 | <img src="https://github.com/affaan-m.png?size=32" width="20" height="20" align="center"/> **[everything-claude-code](https://github.com/affaan-m/everything-claude-code)** (ECC) — affaan-m | 업스트림에는 스킬 278개 + 에이전트 67개 + 커맨드 94개 + 언어 룰이 있습니다. my-claude는 엄선한 스킬 61개(옵트인 `web` 레인을 더하면 79개) — 스택 패턴, AI·에이전트 엔지니어링, 코드베이스 도구 — 와 룰셋 9개, `/tdd`, `/plan`, `/code-review`, `/build-fix` 같은 슬래시 커맨드를 설치합니다. | 서브모듈 `upstream/ecc`, SHA 고정. |
+| 4 | <img src="https://github.com/affaan-m.png?size=32" width="20" height="20" align="center"/> **[everything-claude-code](https://github.com/affaan-m/everything-claude-code)** (ECC) — affaan-m | 업스트림에는 스킬 278개 + 에이전트 67개 + 커맨드 94개 + 언어 룰이 있습니다. my-claude는 엄선한 스킬 14개(옵트인 `web` 레인을 더하면 32개) — 스택 패턴, AI·에이전트 엔지니어링, 코드베이스 도구 — 와 룰셋 9개, `/tdd`, `/plan`, `/code-review`, `/build-fix` 같은 슬래시 커맨드를 설치합니다. | 서브모듈 `upstream/ecc`, SHA 고정. |
 | 5 | <img src="https://www.anthropic.com/favicon.ico" width="20" height="20" align="center"/> **[anthropic/skills](https://github.com/anthropics/skills)** — Anthropic | Anthropic 공식 스킬 저장소: PDF 파싱, Word/Excel/PowerPoint 조작, MCP 서버 생성. | `install.sh`가 저장소를 `~/.claude/skills`로 클론합니다. 의도적으로 매니페스트 추적 대상이 아닙니다. |
-| 6 | <img src="https://github.com/garrytan.png?size=32" width="20" height="20" align="center"/> **[gstack](https://github.com/garrytan/gstack)** — garrytan | Garry Tan의 스프린트 프로세스 하네스: 스킬 25개와 `gstack` 루트 라우터(총 25개) — 브라우저 QA(`/qa`), 스코프 드리프트 코드 리뷰(`/review`), 그리고 Plan→Review→QA→Ship 전체 워크플로(Boss P0 레인). 실제 브라우저 테스트용으로 컴파일된 Playwright 브라우저 데몬을 함께 제공합니다. | 서브모듈 `upstream/gstack`, SHA 고정. `install.sh`는 같은 SHA에서 브라우저 런타임을 `~/.gstack/runtime`에 빌드하며, gstack 자동 업그레이드는 켜지 않습니다. |
+| 6 | <img src="https://github.com/garrytan.png?size=32" width="20" height="20" align="center"/> **[gstack](https://github.com/garrytan/gstack)** — garrytan | Garry Tan의 스프린트 프로세스 하네스: 스킬 15개와 `gstack` 루트 라우터(총 16개) — 브라우저 QA(`/qa`), 스코프 드리프트 코드 리뷰(`/review`), 그리고 Plan→Review→QA→Ship 전체 워크플로(Boss P0 레인). 실제 브라우저 테스트용으로 컴파일된 Playwright 브라우저 데몬을 함께 제공합니다. | 서브모듈 `upstream/gstack`, SHA 고정. `install.sh`는 같은 SHA에서 브라우저 런타임을 `~/.gstack/runtime`에 빌드하며, gstack 자동 업그레이드는 켜지 않습니다. |
 | 7 | <img src="https://github.com/obra.png?size=32" width="20" height="20" align="center"/> **[superpowers](https://github.com/obra/superpowers)** — Jesse Vincent | Jesse Vincent의 개발 프로세스 라이브러리: 15개 스킬 중 14개 — 브레인스토밍, 체계적 디버깅, TDD, 계획 작성과 실행, 코드 리뷰 에티켓. `dispatching-parallel-agents`는 Boss와 Agent Teams가 이미 그 경로를 담당하므로 제외했습니다. | 서브모듈 `upstream/superpowers`, SHA 고정. |
 | 8 | <img src="https://github.com/getagentseal.png?size=32" width="20" height="20" align="center"/> **[codeburn](https://github.com/getagentseal/codeburn)** — getagentseal | Claude Code와 Codex가 이미 기록하는 세션 파일을 읽는 로컬 우선 토큰·비용 추적 — 프록시도 API 키도 없고 머신 밖으로 나가는 것이 없습니다. 사용량 가드 훅은 기본으로 설치되며(`--no-codeburn-guard`로 건너뛰기 가능) 하드 비용 캡은 비활성화된 채로 설치됩니다: 이 캡은 세션 기록에서 API 정가 기준으로 추정한 값이라, 구독 요금제에서는 정상 세션이 몇 분 만에 기본값 $15에 도달해 이후 모든 툴 호출이 거부될 수 있기 때문입니다. 직접 캡을 설정하려면 `~/.config/codeburn/guard.json`의 `hardUSD`를 수정하세요. | `npm i -g codeburn@0.9.25`. `install.sh`는 두 하네스가 공유하는 대시보드도 시작하거나 재사용합니다 — 「결과를 확인하는 곳」 참조. MIT. |
 | 9 | <img src="https://github.com/oraios.png?size=32" width="20" height="20" align="center"/> **[serena](https://github.com/oraios/serena)** — oraios | MCP로 쓰는 언어 서버의 심볼 그래프: `find_symbol`, `get_symbols_overview`, `find_referencing_symbols`, `replace_symbol_body`, `insert_after_symbol` — 소비 토큰이 파일이 아니라 심볼 크기에 비례합니다. | `uv tool install -p 3.13 serena-agent==1.7.0`으로 설치해 사용자 스코프 stdio MCP 서버(`serena start-mcp-server --context claude-code --project-from-cwd`)로 등록합니다. 배포 패키지는 전체가 GPL-3.0-or-later이며(PyPI의 MIT classifier는 부정확) 외부 서버로만 사용하고 벤더링하지 않습니다. |
 | 10 | <img src="https://github.com/headroomlabs-ai.png?size=32" width="20" height="20" align="center"/> **[headroom](https://github.com/headroomlabs-ai/headroom)** — Headroom Labs | 툴 출력 압축: `headroom mcp serve`가 `headroom_compress`, `headroom_retrieve`, `headroom_stats`를 노출해 과도하게 큰 툴 결과가 통째로 트랜스크립트에 들어가지 않게 합니다. | `uv tool install --python 3.13 "headroom-ai[all]==0.40.0"`으로 설치해 `headroom` stdio MCP 서버로 등록합니다. `install.sh`는 변경을 가하지 않는 영구 프로필 `agent-harness-shared`도 시작하거나 재사용합니다. Apache-2.0. |
 | 11 | <img src="https://github.com/tt-a1i.png?size=32" width="20" height="20" align="center"/> **[archify](https://github.com/tt-a1i/archify)** — tt-a1i | 아키텍처·워크플로·시퀀스·데이터 흐름·라이프사이클 다이어그램을 자체 완결형 HTML로 그리는 에이전트 스킬 — 인라인 SVG, 라이트/다크 테마 토글, PNG/JPEG/WebP/SVG 내보내기 메뉴, 생성 파일에 런타임 의존성 없음. 붙여 넣은 Mermaid도 입력 방언으로 받습니다. | 서브모듈 `upstream/archify`, 태그 `v3.3.4`에 고정. `install.sh`가 업스트림 `archify/` 스킬 디렉터리를 `~/.claude/skills/archify`로 복사하므로 설치 시 `npx skills add`가 실행되지 않습니다. |
-| 12 | <img src="https://github.com/msitarzewski.png?size=32" width="20" height="20" align="center"/> **[agency-agents](https://github.com/msitarzewski/agency-agents)** — msitarzewski | 스택 내에 대체재가 없는 엔지니어링 에이전트 3개: AI Engineer, DevOps Automator, Multi-Agent Systems Architect. | 서브모듈은 2026-07-27에 제거했습니다. 같은 날 에이전트 3개를 `agents/vendored/`로 스냅샷했고 각 파일에 출처 표기가 들어 있습니다. MIT. |
-| 13 | <img src="https://github.com/ast-grep.png?size=32" width="20" height="20" align="center"/> **[ast-grep](https://github.com/ast-grep/ast-grep)** — ast-grep | 구문 트리를 이해하는 구조적 코드 검색·치환. 에이전트가 정규식이 아니라 코드 형태를 매칭합니다. | `npm i -g @ast-grep/cli@0.45.3`. MIT. |
-| 14 | <img src="https://github.com/upstash.png?size=32" width="20" height="20" align="center"/> **[context7](https://github.com/upstash/context7)** — Upstash | 버전까지 정확한 최신 라이브러리 문서. 에이전트가 기억이 아니라 실제 API를 읽습니다. | `https://mcp.context7.com/mcp` 호스팅 MCP 서버. `install.sh`가 등록합니다. |
-| 15 | <img src="https://github.com/exa-labs.png?size=32" width="20" height="20" align="center"/> **[exa](https://github.com/exa-labs/exa-mcp-server)** — Exa Labs | 키워드 검색이 놓치는 조사를 위한 뉴럴(의미 기반) 웹 검색. | `https://mcp.exa.ai/mcp` 호스팅 MCP 서버. `install.sh`가 등록합니다. |
-| 16 | <img src="https://github.com/grep-app.png?size=32" width="20" height="20" align="center"/> **[grep.app](https://github.com/grep-app)** — grep.app | 공개 GitHub 저장소 전반의 코드 검색. 어떤 패턴이 실제로 어떻게 쓰이는지 찾을 수 있습니다. | `https://mcp.grep.app` 호스팅 MCP 서버. `install.sh`가 등록합니다. |
+| 12 | <img src="https://github.com/ast-grep.png?size=32" width="20" height="20" align="center"/> **[ast-grep](https://github.com/ast-grep/ast-grep)** — ast-grep | 구문 트리를 이해하는 구조적 코드 검색·치환. 에이전트가 정규식이 아니라 코드 형태를 매칭합니다. | `npm i -g @ast-grep/cli@0.45.3`. MIT. |
+| 13 | <img src="https://github.com/upstash.png?size=32" width="20" height="20" align="center"/> **[context7](https://github.com/upstash/context7)** — Upstash | 버전까지 정확한 최신 라이브러리 문서. 에이전트가 기억이 아니라 실제 API를 읽습니다. | `https://mcp.context7.com/mcp` 호스팅 MCP 서버. `install.sh`가 등록합니다. |
+| 14 | <img src="https://github.com/exa-labs.png?size=32" width="20" height="20" align="center"/> **[exa](https://github.com/exa-labs/exa-mcp-server)** — Exa Labs | 키워드 검색이 놓치는 조사를 위한 뉴럴(의미 기반) 웹 검색. | `https://mcp.exa.ai/mcp` 호스팅 MCP 서버. `install.sh`가 등록합니다. |
+| 15 | <img src="https://github.com/grep-app.png?size=32" width="20" height="20" align="center"/> **[grep.app](https://github.com/grep-app)** — grep.app | 공개 GitHub 저장소 전반의 코드 검색. 어떤 패턴이 실제로 어떻게 쓰이는지 찾을 수 있습니다. | `https://mcp.grep.app` 호스팅 MCP 서버. `install.sh`가 등록합니다. |
 
 
 ---
@@ -186,8 +185,8 @@ Boss는 작업이 있던 모든 턴 — 파일 편집·생성, 커밋/PR/머지,
 
 | 카테고리 | 수량 | 출처 |
 |----------|------:|--------|
-| **에이전트** (항상 로드됨) | 33 | Core 2 + OMO 9 + OMC 19 + 벤더링 3 |
-| **스킬** | 107 | ECC 61 · gstack 25 · Superpowers 14 · Core 5 · Archify 1 |
+| **에이전트** (항상 로드됨) | 30 | Core 2 + OMO 9 + OMC 19 |
+| **스킬** | 50 | ECC 14 · gstack 16 · Superpowers 14 · Core 5 · Archify 1 |
 | **규칙** | 48개 파일 / 9개 룰셋 | ECC 46 (common + 8개 언어 디렉터리) + Core 2 |
 | **MCP 서버** | 3 | Context7, Exa, grep.app |
 | **훅** | 13개 파일 / 7개 이벤트 | 위임 가드, 텔레메트리, 검증, 지식 금고 |
@@ -199,9 +198,9 @@ Boss는 작업이 있던 모든 턴 — 파일 편집·생성, 커밋/PR/머지,
 위의 에이전트·스킬·룰은 모두 [`scripts/skill-allowlists.sh`](../../scripts/skill-allowlists.sh)의 허용목록에 등재되어 설치 매니페스트로 추적됩니다. Anthropic 공식 문서 스킬(pdf, docx 등)은 github.com/anthropics/skills에서 `~/.claude/skills`로 별도 클론되며 의도적으로 매니페스트에서 제외됩니다.
 
 <details>
-<summary><strong>전문가 에이전트 — 4개 티어, 33개</strong></summary>
+<summary><strong>전문가 에이전트 — 3개 티어, 30개</strong></summary>
 
-에이전트별 모델은 위의 모델 라우팅 표에 정리되어 있습니다. 33개 전부가 `~/.claude/agents/`에 항상 로드되며, 온디맨드 에이전트 팩과 `--with-packs` 플래그는 더 이상 제공되지 않습니다. 각 출처가 어디에서 왔는지는 [사용하는 오픈소스 도구](#open-source-tools-used)에 있습니다.
+에이전트별 모델은 위의 모델 라우팅 표에 정리되어 있습니다. 30개 전부가 `~/.claude/agents/`에 항상 로드되며, 온디맨드 에이전트 팩과 `--with-packs` 플래그는 더 이상 제공되지 않습니다. 각 출처가 어디에서 왔는지는 [사용하는 오픈소스 도구](#open-source-tools-used)에 있습니다.
 
 | 에이전트 | 티어 | 역할 | 출처 |
 |-------|------|------|--------|
@@ -235,21 +234,18 @@ Boss는 작업이 있던 모든 턴 — 파일 편집·생성, 커밋/PR/머지,
 | tracer | omc | 실행 추적 및 분석 | oh-my-claudecode |
 | verifier | omc | 최종 검증 | oh-my-claudecode |
 | writer | omc | 콘텐츠 및 문서 작성 | oh-my-claudecode |
-| AI Engineer | vendored | AI/ML 엔지니어링, 모델 통합, 데이터 파이프라인 | agency-agents (벤더링) |
-| DevOps Automator | vendored | 인프라 자동화, CI/CD, 클라우드 운영 | agency-agents (벤더링) |
-| Multi-Agent Systems Architect | vendored | 에이전트 토폴로지, 컨텍스트 관리, 장애 복구 | agency-agents (벤더링) |
 
 </details>
 
 <details>
-<summary><strong>스킬 — 5개 출처에서 107개</strong></summary>
+<summary><strong>스킬 — 5개 출처에서 50개</strong></summary>
 
 각 출처는 [`scripts/skill-allowlists.sh`](../../scripts/skill-allowlists.sh)의 허용목록으로 관리되며, 목록에 없는 스킬은 설치되지 않습니다.
 
 | 출처 | 수량 | 주요 스킬 |
 |--------|------:|------------|
-| [everything-claude-code](https://github.com/affaan-m/everything-claude-code) | 61 | coding-standards, fastapi-patterns, agent-architecture-audit, springboot-patterns, kubernetes-patterns |
-| [gstack](https://github.com/garrytan/gstack) | 25 | /qa, /review, /gstack-ship, /office-hours |
+| [everything-claude-code](https://github.com/affaan-m/everything-claude-code) | 14 | coding-standards, api-design, security-scan, hexagonal-architecture, documentation-lookup |
+| [gstack](https://github.com/garrytan/gstack) | 16 | /qa, /review, /gstack-ship, /land-and-deploy |
 | [oh-my-claudecode](https://github.com/Yeachan-Heo/oh-my-claudecode) | 13 (플러그인) | autopilot, ralph, team, execute, ralplan, verify |
 | [superpowers](https://github.com/obra/superpowers) | 14 | brainstorming, systematic-debugging, test-driven-development, writing-plans |
 | [my-claude Core](https://github.com/sehoon787/my-claude) | 5 | academic-english-polish, boss-advanced, boss-briefing, briefing-vault, gstack-sprint |
@@ -374,9 +370,9 @@ BriefingVault v2는 세 가지 지식 관리 방법론을 통합합니다:
 |---------|-------------|
 | **Boss 메타 오케스트레이터** | 동적 역량 탐색 → 의도 분류 → 5단계 우선순위 라우팅 → 위임 → 검증 |
 | **3단계 스프린트** | 설계 (대화형) → 실행 (ralph를 통한 자율) → 리뷰 (계획과 대화형 비교) |
-| **에이전트 티어 우선순위** | core > omo > omc > vendored 중복 제거. 가장 특화된 에이전트가 선택됩니다. |
-| **레인 소유권** | 오케스트레이션 → OMC, 개발 프로세스 → superpowers, 배포·QA·보안 → gstack (Boss P0), 언어·스택 지식 → ECC, AI·도메인 → 벤더링 에이전트 |
-| **큐레이션 허용목록** | `scripts/skill-allowlists.sh`가 단일 진실 공급원 — 업스트림 수천 개 중 스킬 107개와 룰셋 9개만 살아남아, 목록에 없는 것은 세션 컨텍스트에 절대 올라오지 않습니다 |
+| **에이전트 티어 우선순위** | core > omo > omc 중복 제거. 가장 특화된 에이전트가 선택됩니다. |
+| **레인 소유권** | 오케스트레이션 → OMC, 개발 프로세스 → superpowers, 배포·QA·보안 → gstack (Boss P0), 언어·스택 지식 → ECC |
+| **큐레이션 허용목록** | `scripts/skill-allowlists.sh`가 단일 진실 공급원 — 업스트림 수천 개 중 스킬 50개와 룰셋 9개만 살아남아, 목록에 없는 것은 세션 컨텍스트에 절대 올라오지 않습니다 |
 | **Briefing Vault** | 세션, 의사결정, 학습, 참조를 포함하는 Obsidian 호환 `.briefing/` 디렉터리 |
 | **에이전트 텔레메트리** | PostToolUse 훅이 에이전트 사용량을 `agent-usage.jsonl`에 기록 |
 | **무변경 동기화 스킵** | 업스트림 동기화는 서브모듈 범프와 `SOURCES.json` 핀을 스테이징한 뒤, 그 diff가 비어 있지 않을 때만 PR을 생성 |

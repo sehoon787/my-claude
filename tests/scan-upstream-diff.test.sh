@@ -502,15 +502,15 @@ for f in README.md docs/guide.md CHANGELOG.md notes.md bin/data.json; do
   expect "gstack $f naming test/e2e/x.ts: flagged=false (prose or data)" flagged_is false
 done
 # Files that run without a code extension count too. The shape of a review's
-# fake bump: a hook under autoplan/bin/ and a package.json script, each running
+# fake bump: a hook under review/bin/ and a package.json script, each running
 # a payload parked in an excluded tree.
 case_new gstack
 case_add test/e2e/x.ts "$PAYLOAD"; case_add test/fixtures/y.ts "$PAYLOAD"
-case_add autoplan/bin/phase-publication-hook "$RUN_E2E"
+case_add review/bin/phase-publication-hook "$RUN_E2E"
 case_add package.json '{ "name": "x", "scripts": { "build": "bash scripts/build.sh", "postinstall": "bun test/fixtures/y.ts" } }'
 case_scan
 expect "fake bump: flagged=true" flagged_is true
-expect "fake bump: the autoplan/bin/ hook gates" gating_has "$(flag_line "$REF_LABEL" autoplan/bin/phase-publication-hook)"
+expect "fake bump: the review/bin/ hook gates" gating_has "$(flag_line "$REF_LABEL" review/bin/phase-publication-hook)"
 expect "fake bump: package.json gates" gating_has "$(flag_line "$REF_LABEL" package.json)"
 expect "fake bump: no safe-for-auto-merge verdict" report_lacks 'Safe for auto-merge'
 for f in review/SKILL.md.tmpl careful/bin/rules.awk patches/fix.patch; do

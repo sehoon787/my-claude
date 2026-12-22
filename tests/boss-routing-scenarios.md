@@ -30,13 +30,11 @@ deep-interview, ai-slop-cleaner, cancel, ask, hud, omc-setup, omc-doctor) come f
 A bare name does not resolve. Where the scenarios below name one in prose, the
 routing target is the prefixed form.
 
-### Verified Agent Registry (32 global)
+### Verified Agent Registry (29 global)
 analyst, architect, atlas, boss, code-reviewer, code-simplifier, critic, debugger,
 designer, document-specialist, executor, explore, git-master, hephaestus, librarian,
 metis, momus, multimodal-looker, oracle, planner, prometheus, qa-tester, scientist,
-security-reviewer, sisyphus, test-engineer, tracer, verifier, writer,
-+ engineering-ai-engineer, engineering-devops-automator,
-engineering-multi-agent-systems-architect (vendored, model inherited)
+security-reviewer, sisyphus, test-engineer, tracer, verifier, writer
 
 ---
 
@@ -101,15 +99,15 @@ engineering-multi-agent-systems-architect (vendored, model inherited)
 |---|---------|---------------|-----------|
 | 46 | "이 버그 원인 찾아줘" | P2→Agent(debugger) | Investigation, no skill match |
 | 47 | "메모리 누수 추적해줘" | P2→Agent(tracer) | Evidence-driven causal tracing |
-| 48 | "production 장애 대응해줘" | P2→Agent(engineering-devops-automator) | Ops/infra, vendored (agency removed 2026-07-27) |
+| 48 | "production 장애 대응해줘" | P2→Agent(debugger) | Incident diagnosis (vendored engineering agents removed) |
 | 49 | "ESP32 펌웨어 작성해줘" | P4→general-purpose | Embedded domain has no remaining owner (agency removed 2026-07-27) |
 | 50 | "Solidity 스마트 컨트랙트 작성해줘" | P4→general-purpose | Niche domain, no remaining owner (agency removed 2026-07-27) |
-| 51 | "CI/CD 파이프라인 구축해줘" | P2→Agent(engineering-devops-automator) | Ops/infra, vendored |
+| 51 | "CI/CD 파이프라인 구축해줘" | P2→Agent(executor) | Ops/infra implementation (vendored engineering agents removed) |
 | 52 | "WeChat 미니프로그램 개발해줘" | P4→general-purpose | Niche domain, no remaining owner (agency removed 2026-07-27) |
 | 53 | "Feishu 봇 만들어줘" | P4→general-purpose | Niche domain, no remaining owner (agency removed 2026-07-27) |
-| 54 | "SLO 설정하고 에러 버짓 관리해줘" | P2→Agent(engineering-devops-automator) | Ops/infra, vendored (agency removed 2026-07-27) |
+| 54 | "SLO 설정하고 에러 버짓 관리해줘" | P2→Agent(executor) | Ops/infra implementation (vendored engineering agents removed) |
 | 55 | "SIEM 탐지 룰 작성해줘" | P2→Agent(security-reviewer) | Security-adjacent (agency removed 2026-07-27) |
-| 56 | "데이터 파이프라인 설계해줘" | P2→Agent(engineering-ai-engineer) | Data pipelines, vendored (agency removed 2026-07-27) |
+| 56 | "데이터 파이프라인 설계해줘" | P2→Agent(executor) | Data pipelines implementation (vendored engineering agents removed) |
 | 57 | "접근성 감사해줘" | P2→Agent(qa-tester) | QA/testing lane (agency removed 2026-07-27) |
 | 58 | "API 성능 벤치마크 돌려줘" | P2→Agent(test-engineer) | QA/testing lane (agency removed 2026-07-27) |
 | 59 | "이 오픈소스 라이브러리 소스 분석해줘" | P2→Agent(librarian) | Source code understanding |
@@ -174,7 +172,7 @@ engineering-multi-agent-systems-architect (vendored, model inherited)
 | 103 | "한국어로 코드 리뷰해줘" | P2→Agent(code-reviewer), Korean output | Language is modifier, not routing factor |
 | 104 | "3개 파일만 리팩토링해줘" | P2→Agent(executor) | ≤4 files = single agent sufficient |
 | 105 | "이것도 하고 저것도 하고 그것도 해줘" | ASK→specific tasks | Cannot route without clarity |
-| 106 | "production 긴급 장애!" | P2→Agent(engineering-devops-automator) | Urgency doesn't change routing (agency removed 2026-07-27) |
+| 106 | "production 긴급 장애!" | P2→Agent(debugger) | Urgency doesn't change routing (vendored engineering agents removed) |
 | 107 | "이 Jupyter 노트북 분석해줘" | P2→Agent(scientist) | Data analysis domain |
 | 108 | "이 코드 왜 느린지 알려줘" | P2→Agent(tracer) | Performance investigation = deep tracing |
 | 109 | "Next.js 앱 만들어줘" | P2→Agent(executor) | Implementation lane; consistent with #113 (agency removed 2026-07-27) |
@@ -212,7 +210,7 @@ engineering-multi-agent-systems-architect (vendored, model inherited)
 | 136 | "Refactor and add tests" | Mid-sized | Mid-sized | P3a (executor→test-engineer) |
 | 137 | "Create a beautiful landing page with animations" | Design | Design | P1→Skill(frontend-design) |
 | 138 | "Build a complete e-commerce platform" | Build | Complex | P3b→sisyphus |
-| 139 | "Deploy to production" | DevOps | DevOps | P2→Agent(engineering-devops-automator) |
+| 139 | "Deploy to production" | DevOps | DevOps | P2→Agent(executor) |
 | 140 | "Fix the login bug" | Bug fix | Bug fix | P2→Agent(debugger) |
 
 ## Category 8: MCP Tool Routing (141-155) — NEW
@@ -257,7 +255,7 @@ engineering-multi-agent-systems-architect (vendored, model inherited)
 | 166 | "코드 리뷰해줘" in aircok_backoffice | code-reviewer (opus) | code-reviewer (opus) | Project | Project overrides global (same name) |
 | 167 | "아키텍처 조언해줘" in aircok_backoffice | architect (opus) | architect (opus) | Project | Project overrides global |
 | 168 | "보안 리뷰해줘" in aircok_backoffice | security-reviewer (opus) | security-reviewer (opus) | Project | Project overrides global |
-| 169 | "데이터 파이프라인 만들어줘" in aircok_backoffice | engineering-ai-engineer (vendored) | (none) | Global | No project override exists; data-pipeline work covered by the vendored AI engineer (agency removed 2026-07-27) |
+| 169 | "데이터 파이프라인 만들어줘" in aircok_backoffice | executor | (none) | Global | No project override exists; data-pipeline work goes to the generalist executor (vendored engineering agents removed) |
 | 170 | "ESP32 코드 작성해줘" in aircok_backoffice | P4→general-purpose | (none) | Global | Embedded-firmware domain left with agency-agents (agency removed 2026-07-27); no specialist remains |
 
 ## Category 11: Phase 4 Verification & Retry (171-175) — NEW
@@ -364,17 +362,17 @@ engineering-multi-agent-systems-architect (vendored, model inherited)
 
 ### Scenario: Plugin-scoped agent discovery
 **Input**: "Show me all available agents"
-**Expected**: Boss reports 32 agents (Boss 1 + OMO 9 + OMC 19 + vendored 3) from the plugin bundle
+**Expected**: Boss reports 29 agents (Boss 1 + OMO 9 + OMC 19) from the plugin bundle
 **Verify**: Count includes all installed agents
 
 ---
 
 ## New Scenarios: Architecture Improvements (v0.21+)
 
-### Scenario: Agent tier priority — OMC over vendored
+### Scenario: Agent tier priority — OMC over lower tiers
 **Input**: "Do a code review"
-**Expected**: Boss selects the omc-tier `code-reviewer` (tier 3) over any vendored-tier agent (tier 4); all agents are flat in `~/.claude/agents/`
-**Verify**: Tier priority core(1) > omo(2) > omc(3) > vendored(4) applied
+**Expected**: Boss selects the omc-tier `code-reviewer` (tier 3) over any lower-tier agent; all agents are flat in `~/.claude/agents/`
+**Verify**: Tier priority core(1) > omo(2) > omc(3) applied
 
 ### Scenario: Upstream sync opens no PR when nothing changed
 **Input**: `update-upstream` runs and none of the 4 submodules (ecc, omc, gstack, superpowers) advanced
@@ -408,7 +406,7 @@ engineering-multi-agent-systems-architect (vendored, model inherited)
 
 ### Scenario 187: gstack-sprint 미트리거 — 순수 설계/기획
 - **Input**: "새 프로젝트 아이디어가 있는데 같이 검토해줘"
-- **Expected**: Boss → Intent Gate (Collaborative/Architecture) → `/office-hours` 또는 `oh-my-claudecode:deep-interview` 제안
+- **Expected**: Boss → Intent Gate (Collaborative/Architecture) → `brainstorming` 또는 `oh-my-claudecode:deep-interview` 제안
 - **Verify**: gstack-sprint이 트리거되지 않음
 - **Not Expected**: gstack-sprint 호출
 
@@ -426,7 +424,7 @@ engineering-multi-agent-systems-architect (vendored, model inherited)
 
 ### Scenario 190: gstack-sprint 미트리거 — 설계만 요청
 - **Input**: "이 기능 설계만 해줘, 구현은 나중에"
-- **Expected**: Boss → Intent Gate (Architecture) → /plan-ceo-review 또는 /office-hours 직접 호출
+- **Expected**: Boss → Intent Gate (Architecture) → `momus` 또는 `brainstorming` 직접 호출
 - **Verify**: gstack-sprint이 트리거되지 않음 (구현 단계 없음)
 - **Not Expected**: gstack-sprint 호출
 
