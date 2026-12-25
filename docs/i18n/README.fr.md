@@ -387,9 +387,9 @@ Liées via des sous-modules git. Les commits épinglés sont suivis nativement p
 
 | Source | SHA | Date | Diff |
 |--------|-----|------|------|
-| [everything-claude-code](https://github.com/affaan-m/everything-claude-code) | `2cf567c` | 2026-12-22 | [comparer](https://github.com/affaan-m/everything-claude-code/compare/2cf567c...HEAD) |
-| [oh-my-claudecode](https://github.com/Yeachan-Heo/oh-my-claudecode) | `f4b71cb` | 2026-12-22 | [comparer](https://github.com/Yeachan-Heo/oh-my-claudecode/compare/f4b71cb...HEAD) |
-| [gstack](https://github.com/garrytan/gstack) | `5f8995c` | 2026-12-22 | [comparer](https://github.com/garrytan/gstack/compare/5f8995c...HEAD) |
+| [everything-claude-code](https://github.com/affaan-m/everything-claude-code) | `88e768f` | 2026-12-25 | [comparer](https://github.com/affaan-m/everything-claude-code/compare/88e768f...HEAD) |
+| [oh-my-claudecode](https://github.com/Yeachan-Heo/oh-my-claudecode) | `6c8b573` | 2026-12-25 | [comparer](https://github.com/Yeachan-Heo/oh-my-claudecode/compare/6c8b573...HEAD) |
+| [gstack](https://github.com/garrytan/gstack) | `5e799b6` | 2026-12-25 | [comparer](https://github.com/garrytan/gstack/compare/5e799b6...HEAD) |
 | [superpowers](https://github.com/obra/superpowers) | `522986d` | 2026-12-22 | [comparer](https://github.com/obra/superpowers/compare/522986d...HEAD) |
 | [archify](https://github.com/tt-a1i/archify) | `50e924b` (`v3.4.0`) | 2026-12-22 | [comparer](https://github.com/tt-a1i/archify/compare/50e924b...HEAD) |
 
