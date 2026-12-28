@@ -466,9 +466,9 @@ Linked via git submodules. Pinned commits are tracked natively by `.gitmodules` 
 
 | Source | SHA | Date | Diff |
 |--------|-----|------|------|
-| [everything-claude-code](https://github.com/affaan-m/everything-claude-code) | `2cf567c` | 2026-12-22 | [compare](https://github.com/affaan-m/everything-claude-code/compare/2cf567c...HEAD) |
-| [oh-my-claudecode](https://github.com/Yeachan-Heo/oh-my-claudecode) | `f4b71cb` | 2026-12-22 | [compare](https://github.com/Yeachan-Heo/oh-my-claudecode/compare/f4b71cb...HEAD) |
-| [gstack](https://github.com/garrytan/gstack) | `5f8995c` | 2026-12-22 | [compare](https://github.com/garrytan/gstack/compare/5f8995c...HEAD) |
+| [everything-claude-code](https://github.com/affaan-m/everything-claude-code) | `3811632` | 2026-12-28 | [compare](https://github.com/affaan-m/everything-claude-code/compare/3811632...HEAD) |
+| [oh-my-claudecode](https://github.com/Yeachan-Heo/oh-my-claudecode) | `64b4d84` | 2026-12-28 | [compare](https://github.com/Yeachan-Heo/oh-my-claudecode/compare/64b4d84...HEAD) |
+| [gstack](https://github.com/garrytan/gstack) | `8737932` | 2026-12-28 | [compare](https://github.com/garrytan/gstack/compare/8737932...HEAD) |
 | [superpowers](https://github.com/obra/superpowers) | `522986d` | 2026-12-22 | [compare](https://github.com/obra/superpowers/compare/522986d...HEAD) |
 | [archify](https://github.com/tt-a1i/archify) | `50e924b` (`v3.4.0`) | 2026-12-22 | [compare](https://github.com/tt-a1i/archify/compare/50e924b...HEAD) |
 
