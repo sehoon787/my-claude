@@ -386,9 +386,9 @@ git 서브모듈을 통해 연결됩니다. 고정된 커밋은 `.gitmodules`가
 
 | 출처 | SHA | 날짜 | 비교 |
 |--------|-----|------|------|
-| [everything-claude-code](https://github.com/affaan-m/everything-claude-code) | `2cf567c` | 2026-12-22 | [compare](https://github.com/affaan-m/everything-claude-code/compare/2cf567c...HEAD) |
-| [oh-my-claudecode](https://github.com/Yeachan-Heo/oh-my-claudecode) | `f4b71cb` | 2026-12-22 | [compare](https://github.com/Yeachan-Heo/oh-my-claudecode/compare/f4b71cb...HEAD) |
-| [gstack](https://github.com/garrytan/gstack) | `5f8995c` | 2026-12-22 | [compare](https://github.com/garrytan/gstack/compare/5f8995c...HEAD) |
+| [everything-claude-code](https://github.com/affaan-m/everything-claude-code) | `d2ea884` | 2027-01-01 | [compare](https://github.com/affaan-m/everything-claude-code/compare/d2ea884...HEAD) |
+| [oh-my-claudecode](https://github.com/Yeachan-Heo/oh-my-claudecode) | `3531abc` | 2027-01-01 | [compare](https://github.com/Yeachan-Heo/oh-my-claudecode/compare/3531abc...HEAD) |
+| [gstack](https://github.com/garrytan/gstack) | `1ec9381` | 2027-01-01 | [compare](https://github.com/garrytan/gstack/compare/1ec9381...HEAD) |
 | [superpowers](https://github.com/obra/superpowers) | `522986d` | 2026-12-22 | [compare](https://github.com/obra/superpowers/compare/522986d...HEAD) |
 | [archify](https://github.com/tt-a1i/archify) | `50e924b` (`v3.4.0`) | 2026-12-22 | [compare](https://github.com/tt-a1i/archify/compare/50e924b...HEAD) |
 
